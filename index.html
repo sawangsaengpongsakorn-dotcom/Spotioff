@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#121212">
 <title>Spotioff</title>
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/jpeg" href="icon.jpg">
-<link rel="apple-touch-icon" href="icon.jpg">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
 <style>
 :root{--h:150;--lh:240;--g:#1ed760;--sub:#b3b3b3;--bg:#121212;--f:"Noto Sans Thai","Sarabun",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -320,6 +320,7 @@ body.playing .eqi u{animation-play-state:running}
       <h1>คอลเลกชันของคุณ</h1>
       <button class="ib" id="bSearch" aria-label="ค้นหา" data-ic="search"></button>
       <button class="ib" id="bAdd" aria-label="เพิ่มโฟลเดอร์เพลงจากเครื่อง" data-ic="plus"></button>
+      <button class="ib" id="bMore" aria-label="จัดการคลังเพลง" data-ic="dots"></button>
     </header>
     <div class="chips" id="chips">
       <button class="chip on" data-v="folders">โฟลเดอร์</button>
@@ -733,27 +734,44 @@ async function tagsFor(file){
   if(out.title&&out.artist&&out.title===out.artist&&parsed.title&&parsed.title!==out.artist){
     out.title=parsed.title}
   return out}
-function coverHue(blob){
-  return new Promise(function(res){
-    if(!blob){res(undefined);return}
-    var u=URL.createObjectURL(blob),im=new Image();
-    im.onload=function(){
-      try{
-        var c=document.createElement('canvas');c.width=24;c.height=24;
-        var g=c.getContext('2d');g.drawImage(im,0,0,24,24);
-        var d=g.getImageData(0,0,24,24).data,bestH=undefined,bestS=0;
-        for(var i=0;i<d.length;i+=4){
-          var r=d[i]/255,gr=d[i+1]/255,b=d[i+2]/255;
-          var mx=Math.max(r,gr,b),mn=Math.min(r,gr,b),df=mx-mn;
-          if(mx<0.15||mx>0.92||df<0.12)continue;
-          var s=df/mx,h=0;
-          if(mx===r)h=((gr-b)/df+(gr<b?6:0))*60;
-          else if(mx===gr)h=((b-r)/df+2)*60;
-          else h=((r-gr)/df+4)*60;
-          if(s>bestS){bestS=s;bestH=Math.round(h)%360}}
-        URL.revokeObjectURL(u);res(bestH)}catch(e){URL.revokeObjectURL(u);res(undefined)}};
-    im.onerror=function(){URL.revokeObjectURL(u);res(undefined)};
-    im.src=u})}
+function loadImg(blob){return new Promise(function(res){
+  var u=URL.createObjectURL(blob),im=new Image();
+  im.onload=function(){URL.revokeObjectURL(u);res(im)};
+  im.onerror=function(){URL.revokeObjectURL(u);res(null)};im.src=u})}
+function hueOfCanvas(src){
+  try{
+    var c=document.createElement('canvas');c.width=24;c.height=24;
+    var g=c.getContext('2d');g.drawImage(src,0,0,24,24);
+    var d=g.getImageData(0,0,24,24).data,bestH=undefined,bestS=0;
+    for(var i=0;i<d.length;i+=4){
+      var r=d[i]/255,gr=d[i+1]/255,b=d[i+2]/255;
+      var mx=Math.max(r,gr,b),mn=Math.min(r,gr,b),df=mx-mn;
+      if(mx<0.15||mx>0.92||df<0.12)continue;
+      var s=df/mx,h=0;
+      if(mx===r)h=((gr-b)/df+(gr<b?6:0))*60;
+      else if(mx===gr)h=((b-r)/df+2)*60;
+      else h=((r-gr)/df+4)*60;
+      if(s>bestS){bestS=s;bestH=Math.round(h)%360}}
+    return bestH}catch(e){return undefined}}
+/* ถอดรหัสปกครั้งเดียว: ได้สีเด่น + รูปย่อ 160px (ใช้ในลิสต์ เร็วและกินแรมน้อยกว่าปกเต็ม) */
+async function coverInfo(blob){
+  var out={hue:undefined,thumb:null};if(!blob)return out;
+  try{
+    var src=null;
+    if(window.createImageBitmap){try{src=await createImageBitmap(blob,{resizeWidth:160,resizeQuality:'low'})}catch(e){src=null}}
+    if(!src)src=await loadImg(blob);
+    if(!src)return out;
+    var sw=src.width||src.naturalWidth,sh=src.height||src.naturalHeight;
+    if(!sw||!sh){if(src.close)src.close();return out}
+    var k=Math.min(1,160/Math.max(sw,sh)),w=Math.max(1,Math.round(sw*k)),h=Math.max(1,Math.round(sh*k));
+    var c=document.createElement('canvas');c.width=w;c.height=h;
+    c.getContext('2d').drawImage(src,0,0,w,h);
+    if(src.close)src.close();
+    out.hue=hueOfCanvas(c);
+    if(blob.size>=40960)out.thumb=await new Promise(function(r){c.toBlob(r,'image/jpeg',0.82)})}
+  catch(e){}
+  return out}
+function coverHue(blob){return coverInfo(blob).then(function(o){return o.hue})}
 /* ---------- icons ---------- */
 function S(p){return '<svg viewBox="0 0 24 24">'+p+'</svg>'}
 var F='fill="currentColor" stroke="none"';
@@ -879,15 +897,17 @@ function applyMeta(t,m){
     if(!cleanedTitle&&parsed.title)cleanedTitle=parsed.title;
     if(!cleanedArtist&&parsed.artist)cleanedArtist=parsed.artist;
   }
-  t.title=cleanedTitle||'';t.artist=cleanedArtist||'';t.album=cleanMetaStr(m.album||'');t.explicit=!!m.explicit;t.cover=m.cover||null;t.dur=m.dur||t.dur||0;t.tagged=true;t.hue=undefined;
-  if(t.cu){URL.revokeObjectURL(t.cu);t.cu=null}}
+  t.title=cleanedTitle||'';t.artist=cleanedArtist||'';t.album=cleanMetaStr(m.album||'');t.explicit=!!m.explicit;t.cover=m.cover||null;t.thumb=m.thumb||null;t.dur=m.dur||t.dur||0;t.tagged=true;t.hue=m.hue;
+  if(t.cu){URL.revokeObjectURL(t.cu);t.cu=null}
+  if(t.tu){URL.revokeObjectURL(t.tu);t.tu=null}}
 function saveMeta(t,f){
-  var m={title:t.title,artist:t.artist,album:t.album,explicit:t.explicit,cover:t.cover,dur:t.dur};
+  var m={title:t.title,artist:t.artist,album:t.album,explicit:t.explicit,cover:t.cover,thumb:t.thumb||null,hue:t.hue,dur:t.dur};
   if(t.src==='blob'){if(typeof t.id!=='number')return Promise.resolve();Object.assign(t.rec,m,{tagged:true});return dbo('files','readwrite',function(s){return s.put(t.rec)})}
   m.key=t.key;m.size=f?f.size:0;m.mtime=f?f.lastModified:0;metaCache[t.key]=m;
   return dbo('meta','readwrite',function(s){return s.put(m)})}
 function mkBlob(r){var t={key:'b'+r.id,fid:r.fid,id:r.id,name:r.name,blob:r.blob,src:'blob',rec:r};if(r.tagged)applyMeta(t,r);return t}
 function coverURL(t){if(!t||!t.cover)return null;if(!t.cu)t.cu=URL.createObjectURL(t.cover);return t.cu}
+function thumbURL(t){if(t&&t.thumb){if(!t.tu)t.tu=URL.createObjectURL(t.thumb);return t.tu}return coverURL(t)}
 function getDur(f){return new Promise(function(res){
   var a=new Audio(),u=URL.createObjectURL(f),to=0,done=function(v){clearTimeout(to);a.removeAttribute('src');URL.revokeObjectURL(u);res(v)};
   to=setTimeout(function(){done(0)},6000);a.preload='metadata';
@@ -956,15 +976,44 @@ function unlockFolder(f){
   return t.split?syncSplit(t,true):syncFolder(t,true)}
 function syncRoot(f,ask){return f.split?syncSplit(f,ask):syncFolder(f,ask)}
 function rootDirs(){return folders.filter(function(f){return f.kind==='dir'&&f.parentId==null})}
+var scanReport=false,scanTotal=0;
+function pumpQueue(){while(qBusy<3&&q.length){qBusy++;work()}}
 function enqueueAll(){
   folders.forEach(function(f){f.tracks.forEach(function(t){if(!t.tagged&&!t.queued){t.queued=true;q.push(t)}})});
-  while(qBusy<2&&q.length){qBusy++;work()}}
+  pumpQueue()}
+/* เพลงที่กำลังเปิดดู/กำลังเล่น โหลดข้อมูลก่อน */
+function prioritize(L){
+  var first=[];
+  L.forEach(function(t){
+    if(!t||t.tagged)return;
+    var i=q.indexOf(t);if(i>=0)q.splice(i,1);
+    t.queued=true;first.push(t)});
+  if(first.length){q=first.concat(q);pumpQueue()}}
+async function readOne(t){
+  var f=t.blob;
+  if(!f){if(!t.handle){t.queued=false;return false}f=await t.handle.getFile()}
+  var r=await Promise.all([tagsFor(f),getDur(f)]),m=r[0];m.dur=r[1];
+  applyMeta(t,m);
+  if(t.cover){var ci=await coverInfo(t.cover);t.hue=ci.hue;t.thumb=ci.thumb;if(t.tu){URL.revokeObjectURL(t.tu);t.tu=null}}
+  await saveMeta(t,f);
+  return true}
 async function work(){
-  while(q.length){
-    var t=q.shift();
-    try{var f=t.blob||await t.handle.getFile(),m=await tagsFor(f);m.dur=await getDur(f);applyMeta(t,m);if(t.cover)t.hue=await coverHue(t.cover);await saveMeta(t,f)}catch(e){t.tagged=true}
-    updateTrack(t)}
-  if(--qBusy===0){folders.forEach(sortTracks);renderAll()}}
+  try{
+    while(q.length){
+      var t=q.shift();
+      try{
+        await readOne(t);t.fails=0
+      }catch(e){
+        t.fails=(t.fails||0)+1;
+        if(t.fails<2){q.push(t);continue}
+        /* อ่านไม่ได้จริงๆ: ใช้ชื่อไฟล์แทนไปก่อน แต่ไม่ล็อกว่าเสร็จ เพื่อให้ลองใหม่ได้ภายหลัง */
+        try{applyMeta(t,{})}catch(e2){}
+        t.tagged=false;t.queued=false}
+      try{updateTrack(t)}catch(e3){}}
+  }finally{
+    if(--qBusy===0){
+      try{folders.forEach(sortTracks);renderAll()}catch(e4){}
+      if(scanReport){scanReport=false;toast('สแกนเพลงเสร็จแล้ว '+scanTotal+' เพลง',true)}}}}
 function updateTrack(t){
   var r=rowsByKey[t.key];if(r&&r._t===t)fillTrackRow(r,t);
   if(cur===t){renderMini();if(ov.indexOf('now')>=0)renderNow()}}
@@ -1058,7 +1107,7 @@ async function load(t,o){
   lp[t.fid]=Date.now();if(Date.now()-lpSave>4000){lpSave=Date.now();kvSet('lp',lp)}
   curChanged();return true}
 async function start(t,noHist){
-  var prev=cur;
+  var prev=cur;if(!t.tagged)prioritize([t]);
   if(await load(t)){if(!noHist&&prev&&prev!==t){hist.push(prev.key);if(hist.length>100)hist.shift()}au.play().catch(function(){})}}
 function playFrom(list,t,src){ctx={list:list.slice(),src:src};uq=[];start(t)}
 function togglePlay(){
@@ -1174,7 +1223,6 @@ function bgDrift(v,sec){
   var d=v.duration;if(!(d>0))return 0;
   var x=Math.abs(v.currentTime-calcBgTargetTime(sec,d));
   return Math.min(x,Math.abs(d-x))}
-/* soft=true: แก้เฉพาะเมื่อเพี้ยนจริง และไม่ถี่เกินไป (กันวิดีโอกระตุก) */
 function seekBgVideo(sec,soft){
   var v=$('nBgVid');if(!v||$('nBg').hidden||!v.src)return;
   if(!isFinite(sec)||sec<0||v.readyState<1)return;
@@ -1323,7 +1371,7 @@ function updateSleepUI(){
 
 /* ---------- thumbs & rows ---------- */
 function thumbTrack(el,t){
-  var u=coverURL(t);
+  var u=thumbURL(t);
   if(u){el.style.backgroundImage='url("'+u+'")';el.innerHTML=''}
   else{el.style.backgroundImage='';el.innerHTML='<span class="nt">♪</span>'}}
 function thumbFolder(el,f){var h=nameHue(f.name);el.style.background='linear-gradient(135deg,hsl('+h+' 55% 40%),hsl('+((h+40)%360)+' 55% 22%))';el.innerHTML=IC.folder.replace('<svg','<svg class="gi"')}
@@ -1403,7 +1451,7 @@ function refreshFab(){
   $('mini').classList.toggle('pl',playing)}
 $('lBody').addEventListener('scroll',function(){$('lh').classList.toggle('solid',this.scrollTop>150)});
 function openList(src){
-  listSrc=src;renderList();$('lBody').scrollTop=0;$('lh').classList.remove('solid');
+  listSrc=src;renderList();prioritize(srcTracks(src));$('lBody').scrollTop=0;$('lh').classList.remove('solid');
   $('sList').hidden=false;if(ov.indexOf('list')<0)pushOv('list')}
 $('lFab').onclick=function(){
   var L=srcTracks(listSrc);if(!L.length)return;
@@ -1559,6 +1607,46 @@ function renderAll(){
 fillIcons();
 syncLikeBtns();
 $('bAdd').onclick=$('tAdd').onclick=addFolder;
+function clearTrackMeta(t){
+  t.tagged=false;t.queued=false;t.fails=0;t.title='';t.artist='';t.album='';t.explicit=false;t.cover=null;t.thumb=null;t.hue=undefined;t.dur=0;
+  if(t.cu){URL.revokeObjectURL(t.cu);t.cu=null}
+  if(t.tu){URL.revokeObjectURL(t.tu);t.tu=null}}
+async function resetScan(){
+  if(scanReport||qBusy>0){toast('กำลังสแกนอยู่ รอสักครู่',true);return}
+  var all=0;folders.forEach(function(f){all+=f.tracks.length});
+  toast('กำลังรีเซ็ตและสแกนเพลงใหม่…',true);
+  q=[];metaCache={};
+  await dbo('meta','readwrite',function(s){return s.clear()});
+  for(var i=0;i<folders.length;i++){
+    var f=folders[i];
+    for(var j=0;j<f.tracks.length;j++){
+      var t=f.tracks[j];clearTrackMeta(t);
+      if(t.src==='blob'&&t.rec&&typeof t.id==='number'){
+        Object.assign(t.rec,{title:'',artist:'',album:'',explicit:false,cover:null,thumb:null,hue:undefined,dur:0,tagged:false});
+        await dbo('files','readwrite',function(s){return s.put(t.rec)})}}}
+  var locked=0,ds=rootDirs();
+  for(var k=0;k<ds.length;k++){try{await syncRoot(ds[k],true)}catch(e){}}
+  folders.forEach(function(f){if(f.kind==='dir'&&f.ok===false)locked++});
+  folders.forEach(sortTracks);renderAll();
+  scanTotal=0;folders.forEach(function(f){f.tracks.forEach(function(t){if(!t.tagged)scanTotal++})});
+  if(!scanTotal){toast(locked?'ยังสแกนไม่ได้ ต้องอนุญาตโฟลเดอร์ก่อน':'ไม่พบเพลงให้สแกน',true);return}
+  scanReport=true;
+  if(cur)prioritize([cur]);
+  enqueueAll();
+  if(locked)toast('สแกนบางส่วน มี '+locked+' โฟลเดอร์ที่ยังไม่ได้อนุญาต',true)}
+/* โหลดเฉพาะเพลงที่ชื่อ ศิลปิน หรือปกยังขาด โดยไม่ล้างของที่โหลดครบแล้ว */
+function retryMissing(){
+  if(qBusy>0){toast('กำลังโหลดอยู่ รอสักครู่',true);return}
+  var n=0;
+  folders.forEach(function(f){f.tracks.forEach(function(t){
+    if(!t.tagged||(!t.artist&&!t.cover)){t.tagged=false;t.queued=false;t.fails=0;n++}})});
+  if(!n){toast('ข้อมูลเพลงครบแล้ว',true);return}
+  scanTotal=n;scanReport=true;toast('กำลังโหลดข้อมูล '+n+' เพลง…',true);enqueueAll()}
+$('bMore').onclick=function(){
+  openSheet(null,[
+    {icon:'refresh',label:'รีเซ็ตเพลง (สแกนใหม่ทั้งหมด)',sub:'ล้างชื่อ ศิลปิน และปกที่จำไว้ แล้วอ่านใหม่ ไม่ลบโฟลเดอร์ ไลค์ หรือพื้นหลัง',go:resetScan},
+    {icon:'info',label:'โหลดเฉพาะข้อมูลที่ขาด',sub:'เติมชื่อ ศิลปิน ปก เฉพาะเพลงที่ยังไม่ขึ้น',go:retryMissing}],'จัดการคลังเพลง')};
+
 $('bSearch').onclick=$('tSearch').onclick=function(){showTab('search')};
 $('tLib').onclick=function(){showTab('lib')};
 $('chips').onclick=function(e){var b=e.target.closest('.chip');if(!b)return;view=b.dataset.v;renderLib()};

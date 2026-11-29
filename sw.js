@@ -1,8 +1,8 @@
-const CACHE_NAME = 'spotioff-v3';
-const ASSETS = ['./', './index.html', './manifest.json', './icon.jpg'];
+const CACHE_NAME = 'spotioff-v4';
+const ASSETS = ['./', './index.html', './manifest.json', './icon.png'];
 
 self.addEventListener('install', (e) => {
-  // เก็บทีละไฟล์ ถ้าไฟล์ไหนไม่มี (เช่น icon.jpg) ก็ไม่ทำให้การติดตั้งล้มทั้งหมด
+  // เก็บทีละไฟล์ ถ้าไฟล์ไหนไม่มีก็ไม่ทำให้การติดตั้งล้มทั้งหมด
   e.waitUntil(
     caches.open(CACHE_NAME).then((c) =>
       Promise.all(ASSETS.map((a) => c.add(a).catch(() => {})))
@@ -23,7 +23,7 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
-  // ไม่แตะคำขอแบบ Range (เสียง/วิดีโอ) ให้เบราว์เซอร์จัดการเอง
+  // คำขอแบบ Range (เสียง/วิดีโอ) ให้เบราว์เซอร์จัดการเอง
   if (req.headers.has('range')) return;
 
   e.respondWith(
