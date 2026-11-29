@@ -4,8 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#121212">
-<title>เพลงของฉัน</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231ed760'/%3E%3Cpath d='M28 14v26.5A9 9 0 1 0 36 49V22h12V12z' fill='%23000'/%3E%3C/svg%3E">
+<title>Spotioff</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/jpeg" href="icon.jpg">
+<link rel="apple-touch-icon" href="icon.jpg">
 <style>
 :root{--h:150;--lh:240;--g:#1ed760;--sub:#b3b3b3;--bg:#121212;--f:"Noto Sans Thai","Sarabun",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -16,6 +18,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 input{font:inherit}
 svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .app{position:relative;width:100%;max-width:480px;height:100dvh;background:var(--bg);overflow:hidden}
+body.bg-landscape .app{max-width:none;width:100vw;height:100dvh}
 .scr{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg);padding-top:env(safe-area-inset-top,0px);z-index:1}
 .ib{width:44px;height:44px;display:grid;place-items:center;flex:none;border-radius:50%}
 .ib svg{width:26px;height:26px}
@@ -116,6 +119,9 @@ body.playing .eqi u{animation-play-state:running}
 .np.bg-only .np-top>button:not(#nEye),.np.bg-only .np-from,.np.bg-only .np-main>*:not(.np-bot),.np.bg-only .np-bot>*:not(#nEye){opacity:0;pointer-events:none;transition:opacity .2s}
 .np:not(.bg-only) .np-top>button:not(#nEye),.np:not(.bg-only) .np-from,.np:not(.bg-only) .np-main>*:not(.np-bot),.np:not(.bg-only) .np-bot>*:not(#nEye){transition:opacity .2s}
 .np.bg-only #nEye{background:rgba(0,0,0,.45);backdrop-filter:blur(6px);color:#fff}
+@media (orientation:landscape){
+  .np.bg-only .np-top{position:fixed;top:0;right:0;left:auto;z-index:25;padding:10px calc(12px + env(safe-area-inset-right,0px)) 0 0}
+}
 .bg-modal{position:absolute;inset:0;z-index:35;background:#121212;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);animation:up .24s ease}
 .bg-h{display:flex;align-items:center;height:54px;padding:0 8px;flex:none;border-bottom:1px solid #262626}
 .bg-h b{flex:1;text-align:center;font-size:17px;font-weight:800}
@@ -209,7 +215,7 @@ body.playing .eqi u{animation-play-state:running}
 .rot svg{width:60px;height:60px;margin-bottom:6px;animation:rotph 2.6s ease-in-out infinite}
 .rot b{font-size:18px}.rot small{opacity:.7;font-size:13px}
 @keyframes rotph{0%,20%{transform:rotate(-90deg)}60%,100%{transform:rotate(0)}}
-@media (orientation:landscape) and (pointer:coarse) and (max-height:520px){.rot{display:flex}}
+@media (orientation:landscape) and (pointer:coarse) and (max-height:520px){body:not(.bg-landscape) .rot{display:flex}}
 @media(prefers-reduced-motion:reduce){.np,.sheet{animation:none}}
 </style>
 </head>
@@ -880,7 +886,21 @@ au.onerror=function(){
   if(++errN<=L){toast('เล่นไฟล์นี้ไม่ได้ ข้ามไปเพลงถัดไป');nextTrack(1)}else{errN=0;toast('เล่นไฟล์ในรายการนี้ไม่ได้')}};
 
 
-/* ---------- video background ---------- */
+/* ---------- video background & orientation ---------- */
+function applyScreenOrientation(mode){
+  try{
+    if(screen.orientation&&typeof screen.orientation.lock==='function'){
+      var target=mode==='landscape'?'landscape':'portrait';
+      screen.orientation.lock(target).catch(function(){});
+    }
+  }catch(e){}
+}
+function refreshBgLayout(){
+  if(cur&&bgs[cur.key]&&!$('nBg').hidden){
+    var np=$('sNow');
+    layoutBgVideo($('nBgVid'),np.clientWidth||window.innerWidth,np.clientHeight||window.innerHeight,bgs[cur.key]);
+  }
+}
 function seekBgVideo(sec){
   var v=$('nBgVid');if(!v||$('nBg').hidden||!v.src)return;
   if(!isFinite(sec)||sec<0)return;
@@ -913,6 +933,7 @@ function applyNowBg(){
   if(!t||!bgs[t.key]){
     bgEl.hidden=true;np.classList.remove('has-bg');v.pause();v.removeAttribute('src');
     if(curBgUrl){URL.revokeObjectURL(curBgUrl);curBgUrl=null}
+    if(bgOnly){bgOnly=false;syncBgOnlyUI()}
     return}
   var rec=bgs[t.key];
   np.classList.add('has-bg');bgEl.hidden=false;
@@ -923,11 +944,11 @@ function applyNowBg(){
   v.onloadedmetadata=function(){layoutBgVideo(v,np.clientWidth||window.innerWidth,np.clientHeight||window.innerHeight,rec);if(isFinite(au.currentTime))seekBgVideo(au.currentTime);syncBgVideo()};
   v.src=u;
   if(v.readyState>=1){layoutBgVideo(v,np.clientWidth||window.innerWidth,np.clientHeight||window.innerHeight,rec);if(isFinite(au.currentTime))seekBgVideo(au.currentTime);syncBgVideo()}}
-window.addEventListener('resize',function(){
-  if(cur&&bgs[cur.key]&&!$('nBg').hidden){
-    var np=$('sNow');layoutBgVideo($('nBgVid'),np.clientWidth||window.innerWidth,np.clientHeight||window.innerHeight,bgs[cur.key])}});
+window.addEventListener('resize',refreshBgLayout);
+window.addEventListener('orientationchange',function(){setTimeout(refreshBgLayout,60)});
 function openBgEditor(){
   if(!cur)return;
+  if(bgOnly){bgOnly=false;syncBgOnlyUI()}
   var existing=bgs[cur.key];
   bgState={
     blob:existing?existing.blob:null,
@@ -1189,7 +1210,10 @@ function timerSheet(){
 
 /* ---------- overlays + back button ---------- */
 function pushOv(n){ov.push(n);try{history.pushState({n:n},'')}catch(e){histOK=false}}
-function hideOv(n){if(n==='list'){$('sList').hidden=true;listSrc=null}else if(n==='now'){$('sNow').hidden=true;var v=$('nBgVid');if(v)v.pause()}else if(n==='bg')closeBgEditor(true)}
+function hideOv(n){
+  if(n==='list'){$('sList').hidden=true;listSrc=null}
+  else if(n==='now'){if(bgOnly){bgOnly=false;syncBgOnlyUI()}$('sNow').hidden=true;var v=$('nBgVid');if(v)v.pause()}
+  else if(n==='bg')closeBgEditor(true)}
 function closeTop(fromPop){
   var n=ov.pop();if(!n)return;hideOv(n);
   if(!fromPop&&histOK){ignorePop++;try{history.back()}catch(e){ignorePop--}}}
@@ -1265,13 +1289,21 @@ $('mini').onclick=function(e){if(e.target.closest('#mLike')||e.target.closest('#
 $('mLike').onclick=function(){toggleLike(cur)};
 $('mPP').onclick=togglePlay;
 function syncBgOnlyUI(){
-  $('sNow').classList.toggle('bg-only',bgOnly);
-  $('nEye').innerHTML=bgOnly?IC.eyeClosed:IC.eyeOpen;
-  $('nEye').setAttribute('aria-label',bgOnly?'แสดงหน้าเล่นเพลงเดิม':'ซ่อนหน้าจอเพื่อดูพื้นหลัง')}
+  var active=!!(bgOnly&&cur&&bgs[cur.key]&&!$('nBg').hidden);
+  if(bgOnly&&!active)bgOnly=false;
+  $('sNow').classList.toggle('bg-only',active);
+  document.body.classList.toggle('bg-landscape',active);
+  $('nEye').innerHTML=active?IC.eyeClosed:IC.eyeOpen;
+  $('nEye').setAttribute('aria-label',active?'แสดงหน้าเล่นเพลงเดิมและกลับเป็นแนวตั้ง':'ซ่อนหน้าจอเพื่อดูพื้นหลังแบบแนวนอน');
+  applyScreenOrientation(active?'landscape':'portrait');
+  setTimeout(refreshBgLayout,60)}
 $('nEye').onclick=function(){
+  if(!cur||!bgs[cur.key]||$('nBg').hidden){
+    toast('เพลงนี้ยังไม่มีพื้นหลังวิดีโอ');
+    return}
   bgOnly=!bgOnly;
   syncBgOnlyUI();
-  toast(bgOnly?'ซ่อนหน้าจอแล้ว เหลือเฉพาะพื้นหลัง':'แสดงหน้าเล่นเพลงกลับมาแล้ว')};
+  toast(bgOnly?'เปิดโหมดดูพื้นหลังแล้ว หมุนแนวนอนได้':'ปิดโหมดดูพื้นหลังแล้ว กลับเป็นแนวตั้ง')};
 $('nClose').onclick=function(){closeTop(false)};
 $('nMenu').onclick=nowMenu;$('nQueue').onclick=queueSheet;$('nTimer').onclick=timerSheet;
 $('nShare').onclick=function(){if(cur)shareTrack(cur)};
@@ -1317,6 +1349,9 @@ document.addEventListener('click',function(){
         ctx={list:list.slice(),src:src};
         var ok=await load(t,{time:L.t,quiet:true});if(!ok){cur=t;pendingT={key:t.key,t:L.t};setHue(t);curChanged()}}}}catch(e){}
 })();
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(function(){});
+}
 })();
 </script>
 </body>
