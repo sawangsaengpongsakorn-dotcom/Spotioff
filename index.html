@@ -278,6 +278,29 @@ body.playing .eqi u{animation-play-state:running}
 @keyframes rotph{0%,20%{transform:rotate(-90deg)}60%,100%{transform:rotate(0)}}
 @media (orientation:landscape) and (pointer:coarse) and (max-height:520px){body:not(.bg-landscape):not(.force-landscape) .rot{display:flex}}
 @media(prefers-reduced-motion:reduce){.np,.sheet{animation:none}}
+
+/* ---- refined sync editor + compact favorite controls ---- */
+.like{width:36px;height:36px;flex:none}
+.like svg{width:25px;height:25px}
+.bg-sync-box{margin-top:4px;padding:14px 0 0;border-top:1px solid #343434;gap:12px}
+.bg-sync-hd{font-size:15px}
+.bg-sync-hd>span{display:flex;align-items:center;gap:8px}
+.bg-sync-hd>span::before{content:"♫";display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:rgba(30,215,96,.14);color:var(--g);font-size:16px}
+.bg-sync-sub{background:#202020;padding:10px 12px;border-radius:10px}
+#bgSyncPanel{display:flex;flex-direction:column;gap:12px}
+#bgSyncPanel[hidden]{display:none}
+.bg-vid-scrub{background:#202020;padding:12px;border-radius:12px;gap:9px}
+.bg-vid-scrub-top{font-size:12px;align-items:center}
+#bgVidCurLbl{font-variant-numeric:tabular-nums;color:#fff;font-weight:700}
+.bg-vid-scrub input[type=range]{height:22px}
+.bg-sync-grid{gap:10px}
+.bg-tcard{padding:11px;border-radius:12px;background:#202020;border-color:#353535}
+.bg-tcard span{font-size:12px;line-height:1.35}
+.bg-tcard-in input{padding:9px 6px;font-size:14px}
+.bg-mini-btn{padding:8px 9px;background:#383838}
+.bg-sync-info{margin-top:0!important;border:1px solid rgba(30,215,96,.2);font-size:13px}
+@media(max-width:360px){.bg-sync-grid{grid-template-columns:1fr}.bg-tcard-in input{font-size:16px}}
+
 </style>
 </head>
 <body>
@@ -448,7 +471,7 @@ var au=$('au'),db=null,memId=0,folders=[],likes={},lp={},metaCache={};
 var cur=null,curFile=null,url=null,ctx=null,uq=[],hist=[],shuffleOn=false,repeat=0;
 var view='folders',sortMode='recent',gridMode=false,listSrc=null,ov=[],ignorePop=0,histOK=true;
 var sleepAt=0,sleepEnd=false,sleepTick=0,loadTok=0,errN=0,pendingT=null,seeking=false,lastSave=0,lastSync=Date.now(),lpSave=0,sheetCb=null;
-var q=[],qBusy=0,rowsByKey={},bgs={},curBgUrl=null,bgState=null,bgOnly=false,bgPrefLandscape=false;
+var q=[],qBusy=0,rowsByKey={},bgs={},curBgUrl=null,curBgBlob=null,bgState=null,bgOnly=false,bgPrefLandscape=false;
 var AUD=/\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|weba)$/i,HAS_FS=typeof window.showDirectoryPicker==='function';
 
 /*TAGS*/
@@ -1082,17 +1105,15 @@ function applyNowBg(){
   var t=cur,bgEl=$('nBg'),v=$('nBgVid'),np=$('sNow'),eyeTop=$('nEyeTop');
   if(!t||!bgs[t.key]){
     bgEl.hidden=true;np.classList.remove('has-bg');eyeTop.hidden=true;v.pause();v.removeAttribute('src');
-    if(curBgUrl){URL.revokeObjectURL(curBgUrl);curBgUrl=null}
+    if(curBgUrl){URL.revokeObjectURL(curBgUrl);curBgUrl=null;curBgBlob=null}
     if(bgOnly||bgPrefLandscape){bgOnly=false;bgPrefLandscape=false;syncBgOnlyUI()}
     return}
   var rec=bgs[t.key];
   np.classList.add('has-bg');bgEl.hidden=false;eyeTop.hidden=false;
   bgEl.classList.toggle('blur',!!rec.blur);
-  var u=URL.createObjectURL(rec.blob);
-  if(curBgUrl)URL.revokeObjectURL(curBgUrl);
-  curBgUrl=u;
-  v.onloadedmetadata=function(){refreshBgLayout();if(isFinite(au.currentTime))seekBgVideo(au.currentTime);syncBgVideo()};
-  v.src=u;
+  var u=curBgUrl;
+  if(!curBgUrl||curBgBlob!==rec.blob){if(curBgUrl)URL.revokeObjectURL(curBgUrl);u=URL.createObjectURL(rec.blob);curBgUrl=u;curBgBlob=rec.blob}
+  if(v.src!==u){v.onloadedmetadata=function(){refreshBgLayout();if(isFinite(au.currentTime))seekBgVideo(au.currentTime);syncBgVideo()};v.src=u}
   if(v.readyState>=1){refreshBgLayout();if(isFinite(au.currentTime))seekBgVideo(au.currentTime);syncBgVideo()}}
 window.addEventListener('resize',function(){
   if(bgOnly)syncBgOnlyUI();
