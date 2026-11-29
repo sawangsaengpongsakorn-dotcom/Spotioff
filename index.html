@@ -183,13 +183,30 @@ body.playing .eqi u{animation-play-state:running}
 .bg-grid::before{content:"";position:absolute;inset:33.33% 0;border-top:1px dashed rgba(255,255,255,.28);border-bottom:1px dashed rgba(255,255,255,.28)}
 .bg-grid::after{content:"";position:absolute;inset:0 33.33%;border-left:1px dashed rgba(255,255,255,.28);border-right:1px dashed rgba(255,255,255,.28)}
 .bg-tip{font-size:12px;color:var(--sub);text-align:center}
-.bg-ctl{width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px;background:#1e1e1e;padding:12px 14px;border-radius:12px}
+.bg-ctl{width:100%;max-width:340px;display:flex;flex-direction:column;gap:12px;background:#1e1e1e;padding:14px;border-radius:12px}
 .bg-row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:600}
 .bg-row input[type=range]{flex:1;accent-color:var(--g)}
 .sw{position:relative;width:46px;height:26px;border-radius:999px;background:#3a3a3a;transition:.2s;flex:none}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
 .sw.on{background:var(--g)}.sw.on::after{transform:translateX(20px)}
 .bg-del{color:#ff6b6b;font-size:14px;font-weight:700;padding:8px 16px}
+
+/* ---- beat sync card inside modal ---- */
+.bg-sync-box{border-top:1px solid #2e2e2e;padding-top:12px;display:flex;flex-direction:column;gap:10px}
+.bg-sync-hd{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:700;color:#fff}
+.bg-sync-sub{font-size:12px;color:var(--sub);line-height:1.45;margin:0}
+.bg-sync-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bg-tcard{background:#272727;border-radius:10px;padding:9px 10px;display:flex;flex-direction:column;gap:6px;border:1px solid #353535}
+.bg-tcard span{font-size:11px;color:var(--sub);font-weight:600}
+.bg-tcard-in{display:flex;align-items:center;gap:6px}
+.bg-tcard-in input{width:100%;min-width:0;background:#141414;border:1px solid #444;border-radius:6px;padding:6px 8px;color:#fff;font-size:15px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;outline:0}
+.bg-tcard-in input:focus{border-color:var(--g)}
+.bg-mini-btn{padding:6px 8px;border-radius:6px;background:#363636;color:#fff;font-size:11px;font-weight:700;white-space:nowrap;flex:none}
+.bg-mini-btn:active{background:var(--g);color:#000}
+.bg-vid-scrub{display:flex;flex-direction:column;gap:4px}
+.bg-vid-scrub-top{display:flex;justify-content:space-between;font-size:11px;color:var(--sub);font-variant-numeric:tabular-nums}
+.bg-vid-scrub input[type=range]{width:100%;accent-color:var(--g);margin:0}
+.bg-sync-info{font-size:12px;color:var(--g);background:rgba(30,215,96,.12);padding:8px 10px;border-radius:8px;line-height:1.45}
 
 @keyframes up{from{transform:translateY(100%)}to{transform:none}}
 .np-top{display:flex;align-items:center;height:52px;padding:0 8px;position:sticky;top:0;z-index:2}
@@ -205,7 +222,7 @@ body.playing .eqi u{animation-play-state:running}
 .mt b{display:block;font-size:19px;font-weight:800;line-height:1.25;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mt span{display:flex;align-items:center;font-size:14px;font-weight:500;color:rgba(255,255,255,.72);margin-top:3px}
 .mt em{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.like{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:50%}
+.like{width:44px;height:44px;flex-none;display:grid;place-items:center;border-radius:50%}
 .like svg{width:34px;height:34px}
 .like .ring{stroke:rgba(255,255,255,.85)}.like .tick{display:none}
 .like.on .ring{fill:var(--g);stroke:var(--g)}.like.on .tick{display:block;stroke:#000}.like.on .plus{display:none}
@@ -377,6 +394,41 @@ body.playing .eqi u{animation-play-state:running}
       <div class="bg-ctl" id="bgCtl" hidden>
         <div class="bg-row"><span>ซูมภาพ</span><input type="range" id="bgZoom" min="1" max="3" step="0.02" value="1"></div>
         <div class="bg-row"><span>เบลอพื้นหลัง</span><button type="button" class="sw" id="bgBlurSw" aria-label="เบลอพื้นหลัง"></button></div>
+
+        <!-- ตั้งค่าเวลาซิงก์จังหวะวิดีโอ -->
+        <div class="bg-sync-box">
+          <div class="bg-sync-hd">
+            <span>ตั้งเวลาซิงก์จังหวะวิดีโอ</span>
+            <button type="button" class="sw" id="bgSyncSw" aria-label="เปิดหรือปิดซิงก์จังหวะ"></button>
+          </div>
+          <p class="bg-sync-sub" id="bgSyncDesc">ปิดอยู่: วิดีโอจะเล่นวนตั้งแต่ต้นตามเวลาเพลงปกติ</p>
+          <div id="bgSyncPanel" hidden>
+            <div class="bg-vid-scrub" style="margin-bottom:8px">
+              <div class="bg-vid-scrub-top">
+                <span>เลื่อนเลือกจุดบนวิดีโอ</span>
+                <span id="bgVidCurLbl">0:00 / 0:00</span>
+              </div>
+              <input type="range" id="bgVidScrub" min="0" max="1000" value="0">
+            </div>
+            <div class="bg-sync-grid">
+              <div class="bg-tcard">
+                <span>จุดเริ่มในวิดีโอ (นาที:วิ)</span>
+                <div class="bg-tcard-in">
+                  <input type="text" id="bgVidTimeIn" value="0:00" placeholder="0:00" inputmode="text">
+                  <button type="button" class="bg-mini-btn" id="bgVidNowBtn">จุดนี้</button>
+                </div>
+              </div>
+              <div class="bg-tcard">
+                <span>ตรงกับเวลาเพลง (นาที:วิ)</span>
+                <div class="bg-tcard-in">
+                  <input type="text" id="bgSongTimeIn" value="0:00" placeholder="1:43" inputmode="text">
+                  <button type="button" class="bg-mini-btn" id="bgSongNowBtn">เวลาเพลง</button>
+                </div>
+              </div>
+            </div>
+            <div class="bg-sync-info" id="bgSyncInfo" style="margin-top:8px"></div>
+          </div>
+        </div>
       </div>
       <button class="bg-del" id="bgRemove" type="button" hidden>ลบพื้นหลังเพลงนี้ออก</button>
     </div>
@@ -707,6 +759,29 @@ function fillIcons(root){Array.prototype.forEach.call((root||document).querySele
 
 /* ---------- helpers ---------- */
 function fmt(t){if(!isFinite(t)||t<0)return'0:00';var m=Math.floor(t/60),s=Math.floor(t%60);return m+':'+(s<10?'0':'')+s}
+function parseTimeInput(str){
+  if(str==null)return NaN;
+  var s=String(str).trim().replace(/[^\d:.]/g,'');
+  if(!s)return NaN;
+  var parts=s.split(':');
+  if(parts.length===1){
+    var v=parseFloat(parts[0]);
+    return isFinite(v)&&v>=0?v:NaN;
+  }
+  if(parts.length===2){
+    var m=parseInt(parts[0],10)||0;
+    var sec=parseFloat(parts[1]);
+    return isFinite(sec)&&sec>=0?(m*60+sec):NaN;
+  }
+  if(parts.length===3){
+    var h=parseInt(parts[0],10)||0;
+    var m2=parseInt(parts[1],10)||0;
+    var sec2=parseFloat(parts[2]);
+    return isFinite(sec2)&&sec2>=0?(h*3600+m2*60+sec2):NaN;
+  }
+  return NaN;
+}
+function posMod(n,m){return((n%m)+m)%m}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function pref(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 var tt;function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('show')},2600)}
@@ -931,7 +1006,7 @@ au.onplaying=function(){errN=0};
 au.onloadedmetadata=function(){if(cur&&!cur.dur&&isFinite(au.duration)){cur.dur=au.duration;saveMeta(cur,curFile)}$('nDur').textContent=fmt(au.duration);prog()};
 au.ontimeupdate=function(){
   prog();var n=Date.now();
-  if(!seeking&&!$('nBg').hidden){var v=$('nBgVid');if(v&&v.src&&isFinite(v.duration)&&v.duration>0&&isFinite(au.currentTime)){var expected=au.currentTime%v.duration;if(Math.abs(v.currentTime-expected)>0.35){seekBgVideo(au.currentTime)}}}
+  if(!seeking&&!$('nBg').hidden){var v=$('nBgVid');if(v&&v.src&&isFinite(v.duration)&&v.duration>0&&isFinite(au.currentTime)){var expected=calcBgTargetTime(au.currentTime,v.duration);if(Math.abs(v.currentTime-expected)>0.35){seekBgVideo(au.currentTime)}}}
   if(cur&&n-lastSave>2000){lastSave=n;pref('last',JSON.stringify({key:cur.key,t:au.currentTime,src:ctx&&ctx.src}))}};
 au.onended=function(){
   if(sleepEnd){sleepEnd=false;au.loop=(repeat===2);updateSleepUI();document.body.classList.remove('playing');refreshFab();syncBgVideo();toast('หมดเวลาตั้งปิดแล้ว หยุดเล่นเพลง');return}
@@ -942,7 +1017,16 @@ au.onerror=function(){
   if(++errN<=L){toast('เล่นไฟล์นี้ไม่ได้ ข้ามไปเพลงถัดไป');nextTrack(1)}else{errN=0;toast('เล่นไฟล์ในรายการนี้ไม่ได้')}};
 
 
-/* ---------- video background & orientation ---------- */
+/* ---------- video background & orientation & beat sync ---------- */
+function calcBgTargetTime(songSec,vidDur){
+  var s=Math.max(0,isFinite(songSec)?songSec:0);
+  var rec=(cur&&bgs[cur.key])?bgs[cur.key]:null;
+  var raw=(rec&&rec.syncOn)?((rec.vidStart||0)+(s-(rec.songSync||0))):s;
+  if(isFinite(vidDur)&&vidDur>0){
+    return posMod(raw,vidDur);
+  }
+  return Math.max(0,raw);
+}
 function applyScreenOrientation(mode){
   try{
     if(screen.orientation&&typeof screen.orientation.lock==='function'){
@@ -971,8 +1055,7 @@ function refreshBgLayout(){
 function seekBgVideo(sec){
   var v=$('nBgVid');if(!v||$('nBg').hidden||!v.src)return;
   if(!isFinite(sec)||sec<0)return;
-  var dur=v.duration;
-  var target=(isFinite(dur)&&dur>0)?(sec%dur):sec;
+  var target=calcBgTargetTime(sec,v.duration);
   try{
     if(typeof v.fastSeek==='function'){v.fastSeek(target)}
     else{v.currentTime=target}
@@ -1031,7 +1114,10 @@ function openBgEditor(){
     nx:existing?existing.nx:0,
     ny:existing?existing.ny:0,
     zoom:existing?existing.zoom:1,
-    blur:existing?!!existing.blur:false
+    blur:existing?!!existing.blur:false,
+    syncOn:existing?!!existing.syncOn:false,
+    vidStart:existing&&isFinite(existing.vidStart)?existing.vidStart:0,
+    songSync:existing&&isFinite(existing.songSync)?existing.songSync:(isFinite(au.currentTime)?Math.floor(au.currentTime):0)
   };
   $('bgModal').hidden=false;
   if(ov.indexOf('bg')<0)pushOv('bg');
@@ -1045,6 +1131,16 @@ function closeBgEditor(fromPop){
   var idx=ov.indexOf('bg');
   if(idx>=0){ov.splice(idx,1);if(!fromPop&&histOK){ignorePop++;try{history.back()}catch(e){ignorePop--}}}
   syncBgVideo()}
+function updateBgSyncSummary(){
+  if(!bgState)return;
+  var pv=$('bgPrevVid');
+  var vDur=isFinite(pv.duration)&&pv.duration>0?pv.duration:0;
+  var vPt=vDur?posMod(bgState.vidStart,vDur):bgState.vidStart;
+  var sPt=Math.max(0,bgState.songSync);
+  var startAt0=vDur?posMod(vPt-sPt,vDur):Math.max(0,vPt-sPt);
+  $('bgSyncInfo').textContent=
+    'เมื่อเพลงถึง '+fmt(sPt)+' วิดีโอจะเล่นถึงจุด '+fmt(vPt)+' พอดี'+(vDur?' (ตอนเพลงเริ่ม 0:00 วิดีโอจะเริ่มเล่นต่อเนื่องจาก '+fmt(startAt0)+')':'');
+}
 function renderBgEditor(){
   if(!bgState)return;
   var st=$('bgStage'),pv=$('bgPrevVid'),has=!!bgState.blob;
@@ -1056,18 +1152,38 @@ function renderBgEditor(){
   $('bgRemove').hidden=!(cur&&bgs[cur.key]);
   $('bgZoom').value=bgState.zoom;
   $('bgBlurSw').classList.toggle('on',!!bgState.blur);
+  $('bgSyncSw').classList.toggle('on',!!bgState.syncOn);
+  $('bgSyncPanel').hidden=!bgState.syncOn;
+  $('bgSyncDesc').textContent=bgState.syncOn
+    ?'เปิดอยู่: วิดีโอจะเล่นต่อเนื่องให้ลงจังหวะตรงกับเวลาเพลงที่ตั้งไว้'
+    :'ปิดอยู่: วิดีโอจะเล่นวนตั้งแต่ต้นตามเวลาเพลงปกติ';
+  $('bgVidTimeIn').value=fmt(bgState.vidStart||0);
+  $('bgSongTimeIn').value=fmt(bgState.songSync||0);
+  updateBgSyncSummary();
   if(has){
     if(!bgState.url)bgState.url=URL.createObjectURL(bgState.blob);
     if(pv.getAttribute('src')!==bgState.url){
-      pv.onloadedmetadata=function(){layoutBgVideo(pv,st.clientWidth,st.clientHeight,bgState);pv.play().catch(function(){})};
+      pv.onloadedmetadata=function(){
+        layoutBgVideo(pv,st.clientWidth,st.clientHeight,bgState);
+        if(bgState.syncOn&&isFinite(pv.duration)&&pv.duration>0){
+          try{pv.currentTime=posMod(bgState.vidStart,pv.duration)}catch(e){}
+        }
+        $('bgVidCurLbl').textContent=fmt(pv.currentTime||0)+' / '+fmt(pv.duration||0);
+        updateBgSyncSummary();
+        pv.play().catch(function(){})
+      };
       pv.src=bgState.url}
-    else{layoutBgVideo(pv,st.clientWidth,st.clientHeight,bgState);pv.play().catch(function(){})}}}
+    else{
+      layoutBgVideo(pv,st.clientWidth,st.clientHeight,bgState);
+      pv.play().catch(function(){})
+    }}}
 function handleBgFile(file){
   if(!file)return;
   var okType=/^video\/(mp4|webm)$/i.test(file.type)||/\.(mp4|webm)$/i.test(file.name||'');
   if(!okType){toast('รองรับเฉพาะไฟล์ mp4 และ webm เท่านั้น');return}
   if(bgState.url)URL.revokeObjectURL(bgState.url);
   bgState.blob=file;bgState.url=null;bgState.nx=0;bgState.ny=0;bgState.zoom=1;
+  bgState.vidStart=0;
   renderBgEditor()}
 
 /* ---------- sleep timer ---------- */
@@ -1237,7 +1353,7 @@ function trackInfo(t){
   openSheet({thumb:function(el){thumbTrack(el,t)},title:disp(t),sub:t.artist||''},[
     {icon:'info',label:'ชื่อไฟล์',sub:t.name},{icon:'info',label:'อัลบั้ม',sub:t.album||'—'},{icon:'info',label:'ความยาว',sub:t.dur?fmt(t.dur):'—'},{icon:'folder',label:'โฟลเดอร์',sub:f?f.name:'—'}])}
 function trackMenu(t,L,src){
-  openSheet({thumb:function(el){thumbTrack(el,t)},title:disp(t),sub:t.artist||''},[
+  openSheet({thumb:function(el){thumbTrack(el,t)},title:disp(t)},[
     {icon:'play',label:'เล่นเพลงนี้',go:function(){playFrom(L,t,src)}},
     {icon:'heart',label:likes[t.key]?'นำออกจากเพลงที่ถูกใจ':'เพิ่มในเพลงที่ถูกใจ',on:!!likes[t.key],go:function(){toggleLike(t)}},
     {icon:'next1',label:'เล่นถัดไป',go:function(){if(!ctx)ctx={list:L.slice(),src:src};uq.unshift(t);toast('จะเล่นเพลงนี้ถัดไป')}},
@@ -1268,11 +1384,15 @@ function queueSheet(){
   $('sheetBg').hidden=false}
 function nowMenu(){
   var t=cur;if(!t)return;
+  var bgRec=bgs[t.key];
+  var bgSub=bgRec
+    ?(bgRec.syncOn?'ซิงก์จังหวะ: วิดีโอ '+fmt(bgRec.vidStart||0)+' ตรงกับเพลง '+fmt(bgRec.songSync||0):'ตั้งค่าพื้นหลังวิดีโอแล้ว'+(bgRec.blur?' (เบลอ)':''))
+    :'เพิ่มวิดีโอ mp4 / webm เล่นตามเพลง';
   openSheet({thumb:function(el){thumbTrack(el,t)},title:disp(t),sub:t.artist||''},[
     {icon:'heart',label:likes[t.key]?'นำออกจากเพลงที่ถูกใจ':'เพิ่มในเพลงที่ถูกใจ',on:!!likes[t.key],go:function(){toggleLike(t)}},
     {icon:'repeat',label:'เล่นซ้ำ: '+(repeat===0?'ปิด':repeat===1?'ทั้งรายการ':'เพลงนี้'),sub:'แตะเพื่อสลับ ปิด → ทั้งรายการ → เพลงนี้',on:repeat>0,go:function(){setRepeat((repeat+1)%3)}},
     {icon:au.muted?'speaker':'mute',label:au.muted?'เปิดเสียง':'ปิดเสียง (เพลงยังเล่นต่อ)',go:function(){setMute(!au.muted)}},
-    {icon:'video',label:'อัปโหลดพื้นหลังเพลง',sub:bgs[t.key]?'ตั้งค่าพื้นหลังวิดีโอแล้ว'+(bgs[t.key].blur?' (เบลอ)':''):'เพิ่มวิดีโอ mp4 / webm เล่นตามเพลง',on:!!bgs[t.key],go:function(){openBgEditor()}},
+    {icon:'video',label:'อัปโหลดพื้นหลังเพลง',sub:bgSub,on:!!bgRec,go:function(){openBgEditor()}},
     {icon:'info',label:'ข้อมูลเพลง',go:function(){trackInfo(t)}},
     {icon:'folder',label:'ไปที่โฟลเดอร์',go:function(){closeNow();openList({type:'folder',id:t.fid})}}])}
 function timerSheet(){
@@ -1324,14 +1444,87 @@ $('bgPick').onclick=function(){$('fbg').click()};
 $('fbg').onchange=function(e){var f=e.target.files&&e.target.files[0];e.target.value='';handleBgFile(f)};
 $('bgZoom').oninput=function(){if(!bgState)return;bgState.zoom=parseFloat(this.value)||1;var st=$('bgStage');layoutBgVideo($('bgPrevVid'),st.clientWidth,st.clientHeight,bgState)};
 $('bgBlurSw').onclick=function(){if(!bgState)return;bgState.blur=!bgState.blur;renderBgEditor()};
+$('bgSyncSw').onclick=function(){
+  if(!bgState)return;
+  bgState.syncOn=!bgState.syncOn;
+  renderBgEditor();
+};
+(function(){
+  var pv=$('bgPrevVid'),scrub=$('bgVidScrub'),scrubbing=false;
+  pv.addEventListener('timeupdate',function(){
+    if(scrubbing||!isFinite(pv.duration)||pv.duration<=0)return;
+    scrub.value=Math.round((pv.currentTime/pv.duration)*1000);
+    $('bgVidCurLbl').textContent=fmt(pv.currentTime)+' / '+fmt(pv.duration);
+  });
+  scrub.oninput=function(){
+    scrubbing=true;
+    if(!isFinite(pv.duration)||pv.duration<=0)return;
+    var t=(parseFloat(this.value)/1000)*pv.duration;
+    try{pv.currentTime=t}catch(e){}
+    $('bgVidCurLbl').textContent=fmt(t)+' / '+fmt(pv.duration);
+    if(bgState){
+      bgState.vidStart=Math.floor(t*10)/10;
+      $('bgVidTimeIn').value=fmt(bgState.vidStart);
+      updateBgSyncSummary();
+    }
+  };
+  scrub.onchange=function(){scrubbing=false};
+  $('bgVidNowBtn').onclick=function(){
+    if(!bgState)return;
+    var t=isFinite(pv.currentTime)?pv.currentTime:0;
+    bgState.vidStart=Math.floor(t*10)/10;
+    $('bgVidTimeIn').value=fmt(bgState.vidStart);
+    updateBgSyncSummary();
+    toast('เลือกจุดเริ่มในวิดีโอที่ '+fmt(bgState.vidStart));
+  };
+  $('bgSongNowBtn').onclick=function(){
+    if(!bgState)return;
+    var t=isFinite(au.currentTime)?au.currentTime:0;
+    bgState.songSync=Math.floor(t*10)/10;
+    $('bgSongTimeIn').value=fmt(bgState.songSync);
+    updateBgSyncSummary();
+    toast('เลือกเวลาเพลงที่ '+fmt(bgState.songSync));
+  };
+  $('bgVidTimeIn').onchange=function(){
+    if(!bgState)return;
+    var sec=parseTimeInput(this.value);
+    if(!isFinite(sec)){this.value=fmt(bgState.vidStart||0);toast('กรุณาใส่เวลาเป็น นาที:วินาที เช่น 0:15');return}
+    if(isFinite(pv.duration)&&pv.duration>0)sec=posMod(sec,pv.duration);
+    bgState.vidStart=sec;
+    this.value=fmt(sec);
+    if(isFinite(pv.duration)&&pv.duration>0){
+      try{pv.currentTime=sec}catch(e){}
+    }
+    updateBgSyncSummary();
+  };
+  $('bgSongTimeIn').onchange=function(){
+    if(!bgState)return;
+    var sec=parseTimeInput(this.value);
+    if(!isFinite(sec)){this.value=fmt(bgState.songSync||0);toast('กรุณาใส่เวลาเป็น นาที:วินาที เช่น 1:43');return}
+    if(cur&&cur.dur&&sec>cur.dur)sec=cur.dur;
+    bgState.songSync=sec;
+    this.value=fmt(sec);
+    updateBgSyncSummary();
+  };
+})();
 $('bgSave').onclick=async function(){
   if(!cur||!bgState||!bgState.blob)return;
-  var rec={key:cur.key,blob:bgState.blob,nx:bgState.nx,ny:bgState.ny,zoom:bgState.zoom,blur:bgState.blur};
+  var rec={
+    key:cur.key,
+    blob:bgState.blob,
+    nx:bgState.nx,
+    ny:bgState.ny,
+    zoom:bgState.zoom,
+    blur:bgState.blur,
+    syncOn:!!bgState.syncOn,
+    vidStart:isFinite(bgState.vidStart)?bgState.vidStart:0,
+    songSync:isFinite(bgState.songSync)?bgState.songSync:0
+  };
   bgs[cur.key]=rec;
   await dbo('bgs','readwrite',function(s){return s.put(rec)});
   closeBgEditor(false);
   applyNowBg();
-  toast('บันทึกพื้นหลังเพลงแล้ว')};
+  toast(rec.syncOn?'บันทึกพื้นหลังและตั้งซิงก์จังหวะแล้ว':'บันทึกพื้นหลังเพลงแล้ว')};
 $('bgRemove').onclick=async function(){
   if(!cur)return;
   delete bgs[cur.key];
