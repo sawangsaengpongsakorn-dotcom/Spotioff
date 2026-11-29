@@ -126,22 +126,16 @@ body.playing .eqi u{animation-play-state:running}
 .np.has-bg .cover{opacity:.92}
 .np.bg-only{overflow:hidden}
 .np.bg-only .np-bg::after{background:linear-gradient(180deg,rgba(0,0,0,.18) 0%,rgba(0,0,0,.04) 50%,rgba(0,0,0,.22) 100%)}
-.np.bg-only .np-top>button:not(#nEye):not(#nRotBtn),.np.bg-only .np-from,.np.bg-only .np-main>*:not(.np-bot),.np.bg-only .np-bot>*:not(#nEye):not(#nRotBtn){opacity:0;pointer-events:none;transition:opacity .2s}
-.np:not(.bg-only) .np-top>button:not(#nEye):not(#nRotBtn),.np:not(.bg-only) .np-from,.np:not(.bg-only) .np-main>*:not(.np-bot),.np:not(.bg-only) .np-bot>*:not(#nEye):not(#nRotBtn){transition:opacity .2s}
-.np.bg-only #nEye,
-.np.bg-only #nRotBtn{
-  background:rgba(0,0,0,.52);
-  backdrop-filter:blur(6px);
-  color:#fff;
-  pointer-events:auto;
-  opacity:1;
-}
+.np.bg-only .np-top,
+.np.bg-only .np-main{opacity:0;pointer-events:none;transition:opacity .2s}
+.np:not(.bg-only) .np-top,
+.np:not(.bg-only) .np-main{transition:opacity .2s}
 #nRotBtn.on{
   background:var(--g)!important;
   color:#000!important;
 }
 .bg-hud{
-  position:fixed;
+  position:absolute;
   top:calc(12px + env(safe-area-inset-top,0px));
   right:calc(12px + env(safe-area-inset-right,0px));
   z-index:32;
@@ -171,9 +165,6 @@ body.playing .eqi u{animation-play-state:running}
 .bg-hud-btn svg{
   width:18px;
   height:18px;
-}
-@media (orientation:landscape){
-  .np.bg-only .np-top{position:fixed;top:0;right:0;left:auto;z-index:25;padding:10px calc(12px + env(safe-area-inset-right,0px)) 0 0}
 }
 .bg-modal{position:absolute;inset:0;z-index:35;background:#121212;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);animation:up .24s ease}
 .bg-h{display:flex;align-items:center;height:54px;padding:0 8px;flex:none;border-bottom:1px solid #262626}
@@ -339,7 +330,7 @@ body.playing .eqi u{animation-play-state:running}
     <div class="np-top">
       <button class="ib" id="nClose" aria-label="ปิด" data-ic="down"></button>
       <div class="np-from"><small>กำลังเล่นจาก<span id="nKind">โฟลเดอร์</span></small><b id="nFrom"></b></div>
-      <button class="ib" id="nEyeTop" aria-label="ซ่อนหน้าจอเพื่อดูพื้นหลัง" data-ic="eyeOpen"></button>
+      <button class="ib" id="nEyeTop" aria-label="ซ่อนหน้าจอเพื่อดูพื้นหลัง" data-ic="eyeOpen" hidden></button>
       <button class="ib" id="nMenu" aria-label="เมนู" data-ic="dots"></button>
     </div>
     <div class="np-main">
@@ -405,7 +396,7 @@ var au=$('au'),db=null,memId=0,folders=[],likes={},lp={},metaCache={};
 var cur=null,curFile=null,url=null,ctx=null,uq=[],hist=[],shuffleOn=false,repeat=0;
 var view='folders',sortMode='recent',gridMode=false,listSrc=null,ov=[],ignorePop=0,histOK=true;
 var sleepAt=0,sleepEnd=false,sleepTick=0,loadTok=0,errN=0,pendingT=null,seeking=false,lastSave=0,lastSync=Date.now(),lpSave=0,sheetCb=null;
-var q=[],qBusy=0,rowsByKey={},bgs={},curBgUrl=null,bgState=null,bgOnly=false,bgForceLandscape=false;
+var q=[],qBusy=0,rowsByKey={},bgs={},curBgUrl=null,bgState=null,bgOnly=false,bgPrefLandscape=false;
 var AUD=/\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|weba)$/i,HAS_FS=typeof window.showDirectoryPicker==='function';
 
 /*TAGS*/
@@ -861,7 +852,7 @@ function srcName(s){if(s.type==='folder'){var f=folderById(s.id);return f?f.name
 function srcKind(s){return s.type==='folder'?'โฟลเดอร์':s.type==='artist'?'ศิลปิน':'เพลย์ลิสต์'}
 function sameSrc(a,b){return !!a&&!!b&&a.type===b.type&&a.id===b.id&&a.name===b.name}
 
-/* ---------- playback (plain <audio>: the real file goes straight to the browser player) ---------- */
+/* ---------- playback ---------- */
 function setHue(t){var h=t.hue!=null?t.hue:nameHue(disp(t));document.documentElement.style.setProperty('--h',h)}
 async function load(t,o){
   o=o||{};var my=++loadTok,blob=t.blob;
@@ -900,7 +891,7 @@ function nextTrack(d,auto){
     i=i<0?0:(i-1+L.length)%L.length;t=L[i]}
   else if(shuffleOn&&L.length>1){do{t=L[Math.floor(Math.random()*L.length)]}while(t===cur)}
   else{
-    if(auto&&repeat===0&&i>=L.length-1){au.pause();au.currentTime=0;return}   /* end of the list: stop */
+    if(auto&&repeat===0&&i>=L.length-1){au.pause();au.currentTime=0;return}
     i=i<0?0:(i+1)%L.length;t=L[i]}
   start(t)}
 function prevTrack(){if(!cur){playDefault();return}if(au.currentTime>3){au.currentTime=0;prog()}else nextTrack(-1)}
@@ -971,7 +962,10 @@ function isPhysicalLandscape(){
 function refreshBgLayout(){
   if(cur&&bgs[cur.key]&&!$('nBg').hidden){
     var bgEl=$('nBg');
-    layoutBgVideo($('nBgVid'),bgEl.clientWidth||window.innerWidth,bgEl.clientHeight||window.innerHeight,bgs[cur.key]);
+    var forceRot=document.body.classList.contains('force-landscape');
+    var w=forceRot?window.innerHeight:(bgEl.clientWidth||window.innerWidth);
+    var h=forceRot?window.innerWidth:(bgEl.clientHeight||window.innerHeight);
+    layoutBgVideo($('nBgVid'),w,h,bgs[cur.key]);
   }
 }
 function seekBgVideo(sec){
@@ -989,7 +983,7 @@ function seekBgVideo(sec){
 function syncBgVideo(){
   var v=$('nBgVid');if(!v||$('nBg').hidden)return;
   if(isFinite(au.currentTime)){seekBgVideo(au.currentTime)}
-  if(!au.paused&&!au.ended&&!ov.includes('bg')){v.play().catch(function(){})}
+  if(!au.paused&&!au.ended&&ov.indexOf('bg')<0){v.play().catch(function(){})}
   else{v.pause()}}
 function layoutBgVideo(vid,boxW,boxH,st){
   if(!vid.videoWidth||!vid.videoHeight||!boxW||!boxH)return;
@@ -1002,33 +996,34 @@ function layoutBgVideo(vid,boxW,boxH,st){
   vid.style.width=rw+'px';vid.style.height=rh+'px';
   vid.style.left=((boxW-rw)/2+ox)+'px';vid.style.top=((boxH-rh)/2+oy)+'px'}
 function applyNowBg(){
-  var t=cur,bgEl=$('nBg'),v=$('nBgVid'),np=$('sNow');
+  var t=cur,bgEl=$('nBg'),v=$('nBgVid'),np=$('sNow'),eyeTop=$('nEyeTop');
   if(!t||!bgs[t.key]){
-    bgEl.hidden=true;np.classList.remove('has-bg');v.pause();v.removeAttribute('src');
+    bgEl.hidden=true;np.classList.remove('has-bg');eyeTop.hidden=true;v.pause();v.removeAttribute('src');
     if(curBgUrl){URL.revokeObjectURL(curBgUrl);curBgUrl=null}
-    if(bgOnly||bgForceLandscape){bgOnly=false;bgForceLandscape=false;syncBgOnlyUI()}
+    if(bgOnly||bgPrefLandscape){bgOnly=false;bgPrefLandscape=false;syncBgOnlyUI()}
     return}
   var rec=bgs[t.key];
-  np.classList.add('has-bg');bgEl.hidden=false;
+  np.classList.add('has-bg');bgEl.hidden=false;eyeTop.hidden=false;
   bgEl.classList.toggle('blur',!!rec.blur);
   var u=URL.createObjectURL(rec.blob);
   if(curBgUrl)URL.revokeObjectURL(curBgUrl);
   curBgUrl=u;
-  v.onloadedmetadata=function(){layoutBgVideo(v,bgEl.clientWidth||window.innerWidth,bgEl.clientHeight||window.innerHeight,rec);if(isFinite(au.currentTime))seekBgVideo(au.currentTime);syncBgVideo()};
+  v.onloadedmetadata=function(){refreshBgLayout();if(isFinite(au.currentTime))seekBgVideo(au.currentTime);syncBgVideo()};
   v.src=u;
-  if(v.readyState>=1){layoutBgVideo(v,bgEl.clientWidth||window.innerWidth,bgEl.clientHeight||window.innerHeight,rec);if(isFinite(au.currentTime))seekBgVideo(au.currentTime);syncBgVideo()}}
-window.addEventListener('resize',refreshBgLayout);
+  if(v.readyState>=1){refreshBgLayout();if(isFinite(au.currentTime))seekBgVideo(au.currentTime);syncBgVideo()}}
+window.addEventListener('resize',function(){
+  if(bgOnly)syncBgOnlyUI();
+  else refreshBgLayout();
+});
 window.addEventListener('orientationchange',function(){
-  if(bgOnly&&bgForceLandscape&&isPhysicalLandscape()){
-    bgForceLandscape=false;
-    syncBgOnlyUI();
-    return;
-  }
-  setTimeout(refreshBgLayout,80);
+  setTimeout(function(){
+    if(bgOnly)syncBgOnlyUI();
+    else refreshBgLayout();
+  },100);
 });
 function openBgEditor(){
   if(!cur)return;
-  if(bgOnly||bgForceLandscape){bgOnly=false;bgForceLandscape=false;syncBgOnlyUI()}
+  if(bgOnly||bgPrefLandscape){bgOnly=false;bgPrefLandscape=false;syncBgOnlyUI()}
   var existing=bgs[cur.key];
   bgState={
     blob:existing?existing.blob:null,
@@ -1291,7 +1286,7 @@ function timerSheet(){
 function pushOv(n){ov.push(n);try{history.pushState({n:n},'')}catch(e){histOK=false}}
 function hideOv(n){
   if(n==='list'){$('sList').hidden=true;listSrc=null}
-  else if(n==='now'){if(bgOnly||bgForceLandscape){bgOnly=false;bgForceLandscape=false;syncBgOnlyUI()}$('sNow').hidden=true;var v=$('nBgVid');if(v)v.pause()}
+  else if(n==='now'){if(bgOnly||bgPrefLandscape){bgOnly=false;bgPrefLandscape=false;syncBgOnlyUI()}$('sNow').hidden=true;var v=$('nBgVid');if(v)v.pause()}
   else if(n==='bg')closeBgEditor(true)}
 function closeTop(fromPop){
   var n=ov.pop();if(!n)return;hideOv(n);
@@ -1371,13 +1366,15 @@ function syncBgOnlyUI(){
   var active=!!(bgOnly&&cur&&bgs[cur.key]&&!$('nBg').hidden);
   if(!active){
     bgOnly=false;
-    bgForceLandscape=false;
+    bgPrefLandscape=false;
   }
-  var isLand=active&&(bgForceLandscape||isPhysicalLandscape());
+  var physLand=isPhysicalLandscape();
+  var isLand=active&&(bgPrefLandscape||physLand);
+  var cssForce=active&&bgPrefLandscape&&!physLand;
   $('sNow').classList.toggle('bg-only',active);
   $('bgHud').hidden=!active;
   document.body.classList.toggle('bg-landscape',active);
-  document.body.classList.toggle('force-landscape',active&&bgForceLandscape);
+  document.body.classList.toggle('force-landscape',cssForce);
   $('nRotBtn').classList.toggle('on',!!isLand);
   $('nRotLbl').textContent=isLand?'แนวตั้ง':'แนวนอน';
   $('nRotBtn').setAttribute('aria-label',isLand?'ปรับกลับเป็นแนวตั้ง':'ปรับพื้นหลังเป็นแนวนอน');
@@ -1392,12 +1389,13 @@ function enterBgOnly(){
     return;
   }
   bgOnly=true;
+  bgPrefLandscape=false;
   syncBgOnlyUI();
   toast('เข้าสู่โหมดดูพื้นหลังแล้ว กดปุ่ม “แนวนอน” เพื่อสลับทิศทางได้');
 }
 function exitBgOnly(){
   bgOnly=false;
-  bgForceLandscape=false;
+  bgPrefLandscape=false;
   syncBgOnlyUI();
   toast('กลับสู่หน้าเล่นเพลงปกติแล้ว');
 }
@@ -1410,10 +1408,10 @@ $('nEye').onclick=function(){
 };
 $('nRotBtn').onclick=function(){
   if(!activeBgCheck())return;
-  var currentlyLand=bgForceLandscape||isPhysicalLandscape();
-  bgForceLandscape=!currentlyLand;
+  var currentlyLand=bgPrefLandscape||isPhysicalLandscape();
+  bgPrefLandscape=!currentlyLand;
   syncBgOnlyUI();
-  toast(bgForceLandscape?'ปรับพื้นหลังเป็นแนวนอนแล้ว (กดซ้ำเพื่อเป็นแนวตั้ง)':'ปรับพื้นหลังเป็นแนวตั้งแล้ว');
+  toast(bgPrefLandscape?'ปรับพื้นหลังเป็นแนวนอนแล้ว (กดซ้ำเพื่อเป็นแนวตั้ง)':'ปรับพื้นหลังเป็นแนวตั้งแล้ว');
 };
 function activeBgCheck(){
   if(!bgOnly||!cur||!bgs[cur.key]||$('nBg').hidden){
@@ -1467,8 +1465,16 @@ document.addEventListener('click',function(){
         ctx={list:list.slice(),src:src};
         var ok=await load(t,{time:L.t,quiet:true});if(!ok){cur=t;pendingT={key:t.key,t:L.t};setHue(t);curChanged()}}}}catch(e){}
 })();
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js').catch(function(){});
+if('serviceWorker' in navigator){
+  var swRefreshed=false;
+  navigator.serviceWorker.addEventListener('controllerchange',function(){
+    if(swRefreshed)return;
+    swRefreshed=true;
+    location.reload();
+  });
+  navigator.serviceWorker.register('./sw.js').then(function(reg){
+    reg.update().catch(function(){});
+  }).catch(function(){});
 }
 })();
 </script>
