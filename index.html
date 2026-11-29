@@ -369,7 +369,7 @@ body.playing .eqi u{animation-play-state:running}
 
   <!-- หน้าเล่นเพลงเต็ม -->
   <section class="np" id="sNow" hidden>
-    <div class="np-bg" id="nBg" hidden><video id="nBgVid" muted loop playsinline preload="auto"></video></div>
+    <div class="np-bg" id="nBg" hidden><video id="nBgVid" muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback></video></div>
     <div class="bg-hud" id="bgHud" hidden>
       <button type="button" class="bg-hud-btn" id="nRotBtn" aria-label="สลับแนวนอนหรือแนวตั้ง"><span data-ic="rotate"></span><span id="nRotLbl">แนวนอน</span></button>
       <button type="button" class="bg-hud-btn" id="nEye" aria-label="ซ่อนหรือแสดงหน้าเล่นเพลง"><span data-ic="eyeClosed"></span><span id="nEyeLbl">แสดงหน้าเล่นเพลง</span></button>
@@ -417,7 +417,7 @@ body.playing .eqi u{animation-play-state:running}
       <button class="bg-pick" id="bgPick" type="button"><span data-ic="video"></span><span>เลือกไฟล์วิดีโอจากเครื่อง / แกลเลอรี่</span></button>
       <div class="bg-stage empty" id="bgStage">
         <span id="bgEmptyTx">ยังไม่ได้เลือกวิดีโอ<br>ตัวอย่างกรอบแนวตั้ง (9:16)</span>
-        <video id="bgPrevVid" muted loop playsinline hidden></video>
+        <video id="bgPrevVid" muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback hidden></video>
         <div class="bg-grid" id="bgGrid" hidden></div>
       </div>
       <div class="bg-tip" id="bgTip" hidden>ลากวิดีโอเพื่อเลือกมุมแนวตั้ง หรือเลื่อนซูมด้านล่าง</div>
@@ -1078,7 +1078,7 @@ function nextTrack(d,auto){
     i=i<0?0:(i-1+L.length)%L.length;t=L[i]}
   else if(shuffleOn&&L.length>1){do{t=L[Math.floor(Math.random()*L.length)]}while(t===cur)}
   else{
-    if(auto&&repeat===0&&i>=L.length-1){au.pause();au.currentTime=0;return}
+    if(auto&&repeat===0&&i>=L.length-1){au.pause();try{au.currentTime=0}catch(e){}showStopped();prog();return}
     i=i<0?0:(i+1)%L.length;t=L[i]}
   start(t)}
 function prevTrack(){if(!cur){playDefault();return}if(au.currentTime>3){au.currentTime=0;prog()}else nextTrack(-1)}
@@ -1113,16 +1113,19 @@ function prog(){
   $('miniP').style.setProperty('--p',(p*100)+'%');
   if(!seeking){$('nBox').style.setProperty('--pn',p.toFixed(4));$('nSeek').value=p*1000}
   $('nEl').textContent=fmt(au.currentTime)}
-au.onplay=function(){document.body.classList.add('playing');refreshFab();syncBgVideo()};
-au.onpause=function(){if(au.ended)return;document.body.classList.remove('playing');refreshFab();syncBgVideo()};
+function msState(p){try{if('mediaSession' in navigator)navigator.mediaSession.playbackState=p}catch(e){}}
+function showStopped(){document.body.classList.remove('playing');msState('paused');refreshFab();syncBgVideo()}
+au.onplay=function(){document.body.classList.add('playing');msState('playing');refreshFab();syncBgVideo()};
+au.onpause=function(){if(au.ended)return;showStopped()};
 au.onplaying=function(){errN=0};
+au.onseeked=function(){bgSeekAt=0;syncBgVideo()};
 au.onloadedmetadata=function(){if(cur&&!cur.dur&&isFinite(au.duration)){cur.dur=au.duration;saveMeta(cur,curFile)}$('nDur').textContent=fmt(au.duration);prog()};
 au.ontimeupdate=function(){
   prog();var n=Date.now();
-  if(!seeking&&!$('nBg').hidden){var v=$('nBgVid');if(v&&v.src&&isFinite(v.duration)&&v.duration>0&&isFinite(au.currentTime)){var expected=calcBgTargetTime(au.currentTime,v.duration);if(Math.abs(v.currentTime-expected)>0.35){seekBgVideo(au.currentTime)}}}
+  if(!seeking&&!$('nBg').hidden&&bgVisible()&&isFinite(au.currentTime))seekBgVideo(au.currentTime,true);
   if(cur&&n-lastSave>2000){lastSave=n;pref('last',JSON.stringify({key:cur.key,t:au.currentTime,src:ctx&&ctx.src}))}};
 au.onended=function(){
-  if(sleepEnd){sleepEnd=false;au.loop=(repeat===2);updateSleepUI();document.body.classList.remove('playing');refreshFab();syncBgVideo();toast('หมดเวลาตั้งปิดแล้ว หยุดเล่นเพลง');return}
+  if(sleepEnd){sleepEnd=false;au.loop=(repeat===2);updateSleepUI();showStopped();toast('หมดเวลาตั้งปิดแล้ว หยุดเล่นเพลง');return}
   nextTrack(1,true)};
 au.onerror=function(){
   if(!au.getAttribute('src'))return;
@@ -1165,22 +1168,26 @@ function refreshBgLayout(){
     layoutBgVideo($('nBgVid'),w,h,bgs[cur.key]);
   }
 }
-function seekBgVideo(sec){
+var bgSeekAt=0;
+function bgVisible(){return !document.hidden&&ov.indexOf('now')>=0&&!$('sNow').hidden}
+function bgDrift(v,sec){
+  var d=v.duration;if(!(d>0))return 0;
+  var x=Math.abs(v.currentTime-calcBgTargetTime(sec,d));
+  return Math.min(x,Math.abs(d-x))}
+/* soft=true: แก้เฉพาะเมื่อเพี้ยนจริง และไม่ถี่เกินไป (กันวิดีโอกระตุก) */
+function seekBgVideo(sec,soft){
   var v=$('nBgVid');if(!v||$('nBg').hidden||!v.src)return;
-  if(!isFinite(sec)||sec<0)return;
-  var target=calcBgTargetTime(sec,v.duration);
-  try{
-    if(typeof v.fastSeek==='function'){v.fastSeek(target)}
-    else{v.currentTime=target}
-  }catch(e){
-    try{v.currentTime=target}catch(_){}
-  }
-}
+  if(!isFinite(sec)||sec<0||v.readyState<1)return;
+  if(soft){
+    if(v.seeking||Date.now()-bgSeekAt<1500||bgDrift(v,sec)<0.4)return}
+  bgSeekAt=Date.now();
+  try{v.currentTime=calcBgTargetTime(sec,v.duration)}catch(e){}}
 function syncBgVideo(){
   var v=$('nBgVid');if(!v||$('nBg').hidden)return;
-  if(isFinite(au.currentTime)){seekBgVideo(au.currentTime)}
-  if(!au.paused&&!au.ended&&ov.indexOf('bg')<0){v.play().catch(function(){})}
-  else{v.pause()}}
+  var vis=bgVisible()&&ov.indexOf('bg')<0;
+  if(vis&&isFinite(au.currentTime))seekBgVideo(au.currentTime,true);
+  if(vis&&!au.paused&&!au.ended){if(v.paused)v.play().catch(function(){})}
+  else if(!v.paused)v.pause()}
 function layoutBgVideo(vid,boxW,boxH,st){
   if(!vid.videoWidth||!vid.videoHeight||!boxW||!boxH)return;
   var vw=vid.videoWidth,vh=vid.videoHeight;
@@ -1194,7 +1201,7 @@ function layoutBgVideo(vid,boxW,boxH,st){
 function applyNowBg(){
   var t=cur,bgEl=$('nBg'),v=$('nBgVid'),np=$('sNow'),eyeTop=$('nEyeTop');
   if(!t||!bgs[t.key]){
-    bgEl.hidden=true;np.classList.remove('has-bg');eyeTop.hidden=true;v.pause();v.removeAttribute('src');
+    bgEl.hidden=true;np.classList.remove('has-bg');eyeTop.hidden=true;v.pause();if(v.getAttribute('src')){v.removeAttribute('src');try{v.load()}catch(e){}}
     if(curBgUrl){URL.revokeObjectURL(curBgUrl);curBgUrl=null;curBgBlob=null}
     if(bgOnly||bgPrefLandscape){bgOnly=false;bgPrefLandscape=false;syncBgOnlyUI()}
     return}
@@ -1203,12 +1210,15 @@ function applyNowBg(){
   bgEl.classList.toggle('blur',!!rec.blur);
   var u=curBgUrl;
   if(!curBgUrl||curBgBlob!==rec.blob){if(curBgUrl)URL.revokeObjectURL(curBgUrl);u=URL.createObjectURL(rec.blob);curBgUrl=u;curBgBlob=rec.blob}
-  if(v.src!==u){v.onloadedmetadata=function(){refreshBgLayout();if(isFinite(au.currentTime))seekBgVideo(au.currentTime);syncBgVideo()};v.src=u}
-  if(v.readyState>=1){refreshBgLayout();if(isFinite(au.currentTime))seekBgVideo(au.currentTime);syncBgVideo()}}
+  if(v.src!==u){
+    v.onloadedmetadata=function(){refreshBgLayout();bgSeekAt=0;if(isFinite(au.currentTime))seekBgVideo(au.currentTime);syncBgVideo()};
+    v.onerror=function(){if(v.getAttribute('src')){v.pause();toast('เล่นวิดีโอพื้นหลังไม่ได้ ลองใช้ไฟล์ mp4 (H.264) แทน')}};
+    v.src=u}
+  else if(v.readyState>=1){refreshBgLayout();syncBgVideo()}}
+var rszRaf=0;
 window.addEventListener('resize',function(){
-  if(bgOnly)syncBgOnlyUI();
-  else refreshBgLayout();
-});
+  if(rszRaf)return;
+  rszRaf=requestAnimationFrame(function(){rszRaf=0;if(bgOnly)syncBgOnlyUI();else refreshBgLayout()})});
 window.addEventListener('orientationchange',function(){
   setTimeout(function(){
     if(bgOnly)syncBgOnlyUI();
@@ -1236,7 +1246,7 @@ function openBgEditor(){
   renderBgEditor()}
 function closeBgEditor(fromPop){
   if($('bgModal').hidden)return;
-  var pv=$('bgPrevVid');pv.pause();pv.removeAttribute('src');
+  var pv=$('bgPrevVid');pv.pause();pv.removeAttribute('src');try{pv.load()}catch(e){}
   if(bgState&&bgState.url){URL.revokeObjectURL(bgState.url);bgState.url=null}
   bgState=null;$('bgModal').hidden=true;
   var idx=ov.indexOf('bg');
@@ -1292,6 +1302,9 @@ function handleBgFile(file){
   if(!file)return;
   var okType=/^video\/(mp4|webm)$/i.test(file.type)||/\.(mp4|webm)$/i.test(file.name||'');
   if(!okType){toast('รองรับเฉพาะไฟล์ mp4 และ webm เท่านั้น');return}
+  if(!bgState)return;
+  if(file.size>600*1048576){toast('ไฟล์ใหญ่เกิน 600 MB บันทึกไม่ได้ ลองบีบอัดวิดีโอก่อน');return}
+  if(file.size>150*1048576)toast('ไฟล์ใหญ่ ('+Math.round(file.size/1048576)+' MB) อาจกระตุก แนะนำบีบอัดให้เล็กลง');
   if(bgState.url)URL.revokeObjectURL(bgState.url);
   bgState.blob=file;bgState.url=null;bgState.nx=0;bgState.ny=0;bgState.zoom=1;
   bgState.vidStart=0;
@@ -1519,7 +1532,7 @@ function timerSheet(){
 function pushOv(n){ov.push(n);try{history.pushState({n:n},'')}catch(e){histOK=false}}
 function hideOv(n){
   if(n==='list'){$('sList').hidden=true;listSrc=null}
-  else if(n==='now'){if(bgOnly||bgPrefLandscape){bgOnly=false;bgPrefLandscape=false;syncBgOnlyUI()}$('sNow').hidden=true;var v=$('nBgVid');if(v)v.pause()}
+  else if(n==='now'){if(bgOnly||bgPrefLandscape){bgOnly=false;bgPrefLandscape=false;syncBgOnlyUI()}$('sNow').hidden=true;var v=$('nBgVid');if(v)v.pause();syncBgVideo()}
   else if(n==='bg')closeBgEditor(true)}
 function closeTop(fromPop){
   var n=ov.pop();if(!n)return;hideOv(n);
@@ -1634,11 +1647,15 @@ $('bgSave').onclick=async function(){
     vidStart:isFinite(bgState.vidStart)?bgState.vidStart:0,
     songSync:isFinite(bgState.songSync)?bgState.songSync:0
   };
-  bgs[cur.key]=rec;
-  await dbo('bgs','readwrite',function(s){return s.put(rec)});
+  var btn=$('bgSave');if(btn.disabled)return;btn.disabled=true;
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+  var saved=await dbo('bgs','readwrite',function(s){return s.put(rec)});
+  btn.disabled=false;
+  if(saved===null&&db){toast('บันทึกไม่สำเร็จ พื้นที่เก็บของเต็มหรือไฟล์ใหญ่เกินไป');return}
+  bgs[rec.key]=rec;
   closeBgEditor(false);
   applyNowBg();
-  toast(rec.syncOn?'บันทึกพื้นหลังและตั้งซิงก์จังหวะแล้ว':'บันทึกพื้นหลังเพลงแล้ว')};
+  toast(saved===null?'ใช้ได้เฉพาะรอบนี้ เบราว์เซอร์ไม่รองรับการบันทึกถาวร':rec.syncOn?'บันทึกพื้นหลังและตั้งซิงก์จังหวะแล้ว':'บันทึกพื้นหลังเพลงแล้ว')};
 $('bgRemove').onclick=async function(){
   if(!cur)return;
   delete bgs[cur.key];
@@ -1772,7 +1789,7 @@ $('nShuf').onclick=function(){setShuffle(!shuffleOn)};
 $('nDev').onclick=function(){setMute(!au.muted)};
 $('nSeek').oninput=function(){seeking=true;var p=this.value/1000;$('nBox').style.setProperty('--pn',p.toFixed(4));if(isFinite(au.duration)&&cur){var t=au.duration*p;au.currentTime=t;$('nEl').textContent=fmt(t);seekBgVideo(t)}};
 $('nSeek').onchange=function(){seeking=false;if(isFinite(au.currentTime))seekBgVideo(au.currentTime);syncBgVideo()};
-document.addEventListener('visibilitychange',function(){if(!document.hidden&&Date.now()-lastSync>15000)resync()});
+document.addEventListener('visibilitychange',function(){syncBgVideo();if(!document.hidden&&Date.now()-lastSync>15000)resync()});
 window.addEventListener('focus',function(){if(Date.now()-lastSync>15000)resync()});
 var asked=false;
 document.addEventListener('click',function(){
