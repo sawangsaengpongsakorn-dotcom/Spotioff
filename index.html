@@ -43,10 +43,52 @@ body.force-landscape .app{
 .thumb.circle{border-radius:50%}
 .thumb .gi{width:46%;height:46%}
 .thumb .nt{font-size:30px;color:#7a7a7a;line-height:1}
-/* ---- library ---- */
-.lib-h{display:flex;align-items:center;gap:12px;padding:12px 8px 8px 16px;flex:none}
-.avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#e0793a,#a8431a);display:grid;place-items:center;font-size:22px;font-weight:800;flex:none}
-.lib-h h1{flex:1;margin:0;font-size:22px;font-weight:800;line-height:1.15}
+
+/* ---- library & profile avatar ---- */
+.lib-h{display:flex;align-items:center;gap:8px;padding:12px 8px 8px 16px;flex:none}
+.prof-btn{display:flex;align-items:center;gap:10px;padding:4px 10px 4px 4px;border-radius:999px;background:rgba(255,255,255,.06);transition:background .15s;max-width:56%;min-width:0}
+.prof-btn:active{background:rgba(255,255,255,.14)}
+.prof-av{width:38px;height:38px;border-radius:50%;background:#282828 center/cover;display:grid;place-items:center;flex:none;color:#b3b3b3;font-weight:800;font-size:15px;border:1.5px solid rgba(255,255,255,.14);overflow:hidden}
+.prof-av.logged{background:linear-gradient(135deg,#1ed760,#148a3c);color:#000;border-color:var(--g)}
+.prof-av svg{width:20px;height:20px}
+.prof-tx{min-width:0;text-align:left}
+.prof-tx b{display:block;font-size:14px;font-weight:800;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prof-tx small{display:block;font-size:11px;color:var(--sub);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prof-btn.logged .prof-tx small{color:var(--g)}
+
+/* ---- auth & profile modal ---- */
+.auth-modal{position:absolute;inset:0;z-index:36;background:#121212;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);animation:up .24s ease}
+.auth-h{display:flex;align-items:center;height:54px;padding:0 8px;flex:none;border-bottom:1px solid #262626}
+.auth-h b{flex:1;text-align:center;font-size:17px;font-weight:800;padding-right:44px}
+.auth-body{flex:1;min-height:0;overflow-y:auto;padding:20px 20px calc(28px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:16px}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;background:#202020;padding:4px;border-radius:999px}
+.auth-tab{padding:9px;border-radius:999px;font-size:14px;font-weight:700;color:var(--sub);transition:.15s}
+.auth-tab.on{background:var(--g);color:#000}
+.auth-card{background:#1c1c1c;border:1px solid #2d2d2d;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.auth-fld{display:flex;flex-direction:column;gap:6px}
+.auth-fld label{font-size:13px;font-weight:700;color:#e0e0e0}
+.auth-fld input{width:100%;padding:12px 14px;border-radius:10px;border:1px solid #3d3d3d;background:#121212;color:#fff;font-size:15px;outline:0}
+.auth-fld input:focus{border-color:var(--g)}
+.auth-submit{width:100%;padding:13px;border-radius:999px;background:var(--g);color:#000;font-size:15px;font-weight:800;margin-top:4px;transition:transform .12s}
+.auth-submit:active{transform:scale(.97)}
+.auth-or{display:flex;align-items:center;gap:10px;color:var(--sub);font-size:12px;margin:4px 0}
+.auth-or::before,.auth-or::after{content:"";flex:1;height:1px;background:#2d2d2d}
+.gsi-wrap{display:flex;justify-content:center;min-height:44px}
+.auth-hint{font-size:12px;color:var(--sub);line-height:1.4}
+.prof-hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:12px 0 4px;gap:10px}
+.prof-big-av{position:relative;width:96px;height:96px;border-radius:50%;background:linear-gradient(135deg,#1ed760,#148a3c) center/cover;display:grid;place-items:center;color:#000;font-size:36px;font-weight:800;border:3px solid rgba(255,255,255,.16);box-shadow:0 10px 28px rgba(0,0,0,.5);overflow:hidden;cursor:pointer}
+.prof-big-av svg{width:42px;height:42px}
+.prof-av-cam{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.62);color:#fff;font-size:10px;font-weight:700;padding:3px 0}
+.prof-hero h2{margin:0;font-size:22px;font-weight:800}
+.prof-hero p{margin:0;font-size:13px;color:var(--sub)}
+.prof-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:rgba(30,215,96,.14);color:var(--g);font-size:12px;font-weight:700}
+.prof-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pstat{background:#1c1c1c;border:1px solid #2b2b2b;border-radius:12px;padding:12px 8px;text-align:center}
+.pstat b{display:block;font-size:18px;font-weight:800;color:#fff}
+.pstat span{display:block;font-size:11px;color:var(--sub);margin-top:2px}
+.prof-act-btn{width:100%;padding:13px 16px;border-radius:12px;background:#222;border:1px solid #333;display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:700}
+.prof-act-btn.danger{color:#ff6b6b;border-color:rgba(255,107,107,.28);background:rgba(255,107,107,.08)}
+
 .chips{display:flex;gap:10px;padding:6px 16px 10px;overflow-x:auto;scrollbar-width:none;flex:none}
 .chip{flex:none;padding:8px 16px;border-radius:999px;background:#2a2a2a;font-size:14px;font-weight:600}
 .chip.on{background:var(--g);color:#000}
@@ -315,6 +357,7 @@ body.playing .eqi u{animation-play-state:running}
 .bg-sync-info{margin-top:0!important;border:1px solid rgba(30,215,96,.2);font-size:13px}
 @media(max-width:360px){.bg-sync-grid{grid-template-columns:1fr}.bg-tcard-in input{font-size:16px}}
 </style>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
 <div class="app" id="app">
@@ -322,8 +365,15 @@ body.playing .eqi u{animation-play-state:running}
   <!-- คอลเลกชัน -->
   <section class="scr" id="sLib">
     <header class="lib-h">
-      <div class="avatar">♪</div>
-      <h1>คอลเลกชันของคุณ</h1>
+      <button class="prof-btn" id="bProfile" aria-label="โปรไฟล์และการเข้าสู่ระบบ">
+        <div class="prof-av" id="hdrAv"><span data-ic="user"></span></div>
+        <div class="prof-tx">
+          <b id="hdrName">ผู้เยี่ยมชม</b>
+          <small id="hdrSub">แตะเพื่อล็อกอิน</small>
+        </div>
+      </button>
+      <span class="sp"></span>
+      <button class="ib" id="bSettings" aria-label="ตั้งค่า" title="ตั้งค่า"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
       <button class="ib" id="bSearch" aria-label="ค้นหา" data-ic="search"></button>
       <button class="ib" id="bAdd" aria-label="เพิ่มโฟลเดอร์เพลงจากเครื่อง" data-ic="plus"></button>
       <button class="ib" id="bMore" aria-label="จัดการคลังเพลง" data-ic="dots"></button>
@@ -416,6 +466,77 @@ body.playing .eqi u{animation-play-state:running}
     </div>
   </section>
 
+  <!-- หน้าเข้าสู่ระบบและโปรไฟล์ -->
+  <div class="auth-modal" id="authModal" hidden>
+    <div class="auth-h">
+      <button class="ib" id="authClose" aria-label="ปิด" data-ic="back"></button>
+      <b id="authHdrTitle">เข้าสู่ระบบ</b>
+    </div>
+    <div class="auth-body">
+      <!-- ส่วนล็อกอิน / สมัครสมาชิก -->
+      <div id="authGuestView">
+        <div class="prof-hero" style="margin-bottom:14px">
+          <div class="prof-big-av" style="background:#282828;color:#b3b3b3;cursor:default"><span data-ic="user"></span></div>
+          <h2>บัญชี Spotioff</h2>
+          <p>เข้าสู่ระบบเพื่อบันทึกข้อมูลการฟัง เพลงที่ถูกใจ และการตั้งค่าของบัญชีคุณโดยอัตโนมัติ</p>
+        </div>
+        <form class="auth-card" id="authForm">
+          <div class="auth-fld">
+            <label for="authNameIn">ชื่อเล่น</label>
+            <input type="text" id="authNameIn" placeholder="เช่น นักฟังเพลงสายชิล" maxlength="40" autocomplete="nickname">
+            <span class="auth-hint">ใช้เฉพาะตอนสร้างบัญชีใหม่ (ไม่บังคับ)</span>
+          </div>
+          <div class="auth-fld">
+            <label for="authUserIn">ชื่อผู้ใช้ หรือ อีเมล</label>
+            <input type="text" id="authUserIn" placeholder="กรอกชื่อผู้ใช้หรืออีเมล" required autocomplete="username">
+          </div>
+          <div class="auth-fld">
+            <label for="authPassIn">รหัสผ่าน</label>
+            <input type="password" id="authPassIn" placeholder="อย่างน้อย 4 ตัวอักษร" required autocomplete="current-password">
+          </div>
+          <button type="submit" class="auth-submit" id="authSubmitBtn">เข้าสู่ระบบ</button>
+        </form>
+        <div class="auth-or">หรือ</div>
+        <div class="gsi-wrap" id="gsiBtn"></div>
+      </div>
+
+      <div id="authProfileView" hidden>
+        <div class="prof-hero">
+          <div class="prof-big-av" id="profBigAv" title="แตะเพื่อเปลี่ยนรูปโปรไฟล์">
+            <span id="profBigAvContent"></span>
+            <span class="prof-av-cam">เปลี่ยนรูป</span>
+          </div>
+          <h2 id="profDispName">ชื่อผู้ใช้</h2>
+          <p id="profUserHandle">@username</p>
+          <div class="prof-badge"><span data-ic="check" style="width:14px;height:14px"></span><span>บันทึกข้อมูลบัญชีอัตโนมัติแล้ว</span></div>
+        </div>
+        <div class="prof-stats" style="margin:16px 0">
+          <div class="pstat"><b id="statFolders">0</b><span>โฟลเดอร์</span></div>
+          <div class="pstat"><b id="statTracks">0</b><span>เพลงทั้งหมด</span></div>
+          <div class="pstat"><b id="statLikes">0</b><span>ถูกใจ</span></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <button type="button" class="prof-act-btn" id="profEditNameBtn">
+            <span>แก้ไขชื่อที่แสดงในโปรไฟล์</span>
+            <span style="color:var(--sub);font-size:12px">แก้ไข ›</span>
+          </button>
+          <button type="button" class="prof-act-btn" id="profChangePicBtn">
+            <span>เปลี่ยนรูปโปรไฟล์</span>
+            <span style="color:var(--sub);font-size:12px">เลือกรูป ›</span>
+          </button>
+          <button type="button" class="prof-act-btn" id="profForceSaveBtn">
+            <span>สำรองข้อมูลลงบัญชีทันที</span>
+            <span style="color:var(--g);font-size:12px" id="profLastSaveLbl">อัตโนมัติ</span>
+          </button>
+          <button type="button" class="prof-act-btn danger" id="profLogoutBtn">
+            <span>ออกจากระบบ</span>
+            <span style="font-size:12px">สลับบัญชี</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="bg-modal" id="bgModal" hidden>
     <div class="bg-h">
       <button class="ib" id="bgClose" aria-label="ยกเลิก" data-ic="back"></button>
@@ -479,6 +600,7 @@ body.playing .eqi u{animation-play-state:running}
 <div class="rot" role="alert"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg><b>กรุณาหมุนเครื่องเป็นแนวตั้ง</b><small>เว็บนี้ใช้ได้เฉพาะแนวตั้ง · เพลงยังเล่นต่อ</small></div>
 <input type="file" id="fdir" webkitdirectory multiple accept="audio/*" hidden>
 <input type="file" id="fbg" accept="video/mp4,video/webm,.mp4,.webm" hidden>
+<input type="file" id="favatar" accept="image/*" hidden>
 <audio id="au" preload="metadata"></audio>
 
 <script>
@@ -490,6 +612,8 @@ var shufBag=[],shufStartKey=null;
 var view='folders',sortMode='recent',gridMode=false,listSrc=null,ov=[],ignorePop=0,histOK=true;
 var sleepAt=0,sleepEnd=false,sleepTick=0,loadTok=0,errN=0,pendingT=null,seeking=false,lastSave=0,lastSync=Date.now(),lpSave=0,sheetCb=null;
 var q=[],qBusy=0,rowsByKey={},bgs={},curBgUrl=null,curBgBlob=null,bgState=null,bgOnly=false,bgPrefLandscape=false,hudFadeTimer=0;
+var accounts={},curUser=null,authMode='login',gsiReady=false;
+var GOOGLE_CLIENT_ID='YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com';
 var AUD=/\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|weba)$/i,HAS_FS=typeof window.showDirectoryPicker==='function';
 
 /* ---------- prevent text selection / copy ---------- */
@@ -763,7 +887,7 @@ function hueOfCanvas(src){
       else h=((r-gr)/df+4)*60;
       if(s>bestS){bestS=s;bestH=Math.round(h)%360}}
     return bestH}catch(e){return undefined}}
-/* ถอดรหัสปกครั้งเดียว: ได้สีเด่น + รูปย่อ 160px (ใช้ในลิสต์ เร็วและกินแรมน้อยกว่าปกเต็ม) */
+/* ถอดรหัสปกครั้งเดียว: ได้สีเด่น + รูปย่อ 160px */
 async function coverInfo(blob){
   var out={hue:undefined,thumb:null};if(!blob)return out;
   try{
@@ -786,6 +910,7 @@ function coverHue(blob){return coverInfo(blob).then(function(o){return o.hue})}
 function S(p){return '<svg viewBox="0 0 24 24">'+p+'</svg>'}
 var F='fill="currentColor" stroke="none"';
 var IC={
+  user:S('<circle cx="12" cy="8" r="4"/><path d="M5 20c0-3.8 3.1-6.5 7-6.5s7 2.7 7 6.5"/>'),
   search:S('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>'),
   plus:S('<path d="M12 5v14M5 12h14"/>'),
   sort:S('<path d="M8 9l4-4 4 4M8 15l4 4 4-4"/>'),
@@ -840,25 +965,16 @@ function fillIcons(root){Array.prototype.forEach.call((root||document).querySele
 function fmt(t){if(!isFinite(t)||t<0)return'0:00';var m=Math.floor(t/60),s=Math.floor(t%60);return m+':'+(s<10?'0':'')+s}
 function parseTimeInput(str){
   if(str==null)return NaN;
-  var s=String(str).trim().replace(/[^\d:.]/g,'');
-  if(!s)return NaN;
+  var s=String(str).trim();
+  if(!s||!/^[\d]+(?::[\d]+(?:\.[\d]+)?){0,2}$/.test(s))return NaN;
   var parts=s.split(':');
-  if(parts.length===1){
-    var v=parseFloat(parts[0]);
-    return isFinite(v)&&v>=0?v:NaN;
-  }
+  if(parts.length===1){var v=Number(parts[0]);return isFinite(v)&&v>=0?v:NaN;}
   if(parts.length===2){
-    var m=parseInt(parts[0],10)||0;
-    var sec=parseFloat(parts[1]);
-    return isFinite(sec)&&sec>=0?(m*60+sec):NaN;
+    var m=Number(parts[0]),sec=Number(parts[1]);
+    return isFinite(m)&&isFinite(sec)&&m>=0&&sec>=0?(m*60+sec):NaN;
   }
-  if(parts.length===3){
-    var h=parseInt(parts[0],10)||0;
-    var m2=parseInt(parts[1],10)||0;
-    var sec2=parseFloat(parts[2]);
-    return isFinite(sec2)&&sec2>=0?(h*3600+m2*60+sec2):NaN;
-  }
-  return NaN;
+  var h=Number(parts[0]),m2=Number(parts[1]),sec2=Number(parts[2]);
+  return isFinite(h)&&isFinite(m2)&&isFinite(sec2)&&h>=0&&m2>=0&&sec2>=0?(h*3600+m2*60+sec2):NaN;
 }
 function posMod(n,m){return((n%m)+m)%m}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -897,6 +1013,135 @@ function kvSet(k,v){if(db)dbo('kv','readwrite',function(s){return s.put({k:k,v:v
 async function kvGet(k,d){
   if(db){var r=await dbo('kv','readonly',function(s){return s.get(k)});return r?r.v:d}
   try{var x=JSON.parse(pref('kv_'+k));return x==null?d:x}catch(e){return d}}
+
+/* ---------- account, login & auto-save profile ---------- */
+function saveAccountSnapshot(silent){
+  if(!curUser||!accounts[curUser])return;
+  var acc=accounts[curUser];
+  acc.likes=Object.keys(likes);
+  acc.lp=lp;
+  acc.prefs={
+    sort:sortMode,
+    grid:gridMode,
+    shuf:shuffleOn,
+    rep:repeat,
+    muted:au.muted,
+    last:pref('last')||null
+  };
+  acc.updatedAt=Date.now();
+  kvSet('accounts',accounts);
+  kvSet('curUser',curUser);
+  if($('profLastSaveLbl')){
+    var d=new Date(acc.updatedAt);
+    var hh=('0'+d.getHours()).slice(-2),mm=('0'+d.getMinutes()).slice(-2),ss=('0'+d.getSeconds()).slice(-2);
+    $('profLastSaveLbl').textContent='บันทึกแล้ว '+hh+':'+mm+':'+ss;
+  }
+  if(!silent)toast('บันทึกข้อมูลลงโปรไฟล์แล้ว');
+}
+async function applyAccountData(uname){
+  var acc=accounts[uname];
+  if(!acc)return;
+  likes={};
+  (acc.likes||[]).forEach(function(k){likes[k]=1});
+  lp=acc.lp||{};
+  if(acc.prefs){
+    sortMode=acc.prefs.sort==='name'?'name':'recent';
+    gridMode=!!acc.prefs.grid;
+    pref('sort',sortMode);
+    pref('grid',gridMode?'1':'0');
+    setShuffle(!!acc.prefs.shuf,true);
+    setRepeat(+acc.prefs.rep||0,true);
+    setMute(!!acc.prefs.muted,true);
+    if(acc.prefs.last)pref('last',acc.prefs.last);
+  }
+  kvSet('likes',Object.keys(likes));
+  kvSet('lp',lp);
+  syncLikeBtns();
+  renderAll();
+}
+function renderProfileHeader(){
+  var btn=$('bProfile'),av=$('hdrAv'),nm=$('hdrName'),sub=$('hdrSub');
+  if(!btn)return;
+  if(curUser&&accounts[curUser]){
+    var acc=accounts[curUser];
+    var showName=acc.displayName||acc.username;
+    btn.classList.add('logged');
+    nm.textContent=showName;
+    sub.textContent='บันทึกอัตโนมัติ';
+    if(acc.avatar){
+      av.classList.remove('logged');
+      av.style.backgroundImage='url("'+acc.avatar+'")';
+      av.innerHTML='';
+    }else{
+      av.style.backgroundImage='';
+      av.classList.add('logged');
+      av.textContent=(Array.from(showName)[0]||'U').toUpperCase();
+    }
+  }else{
+    btn.classList.remove('logged');
+    nm.textContent='ผู้เยี่ยมชม';
+    sub.textContent='แตะเพื่อล็อกอิน';
+    av.style.backgroundImage='';
+    av.classList.remove('logged');
+    av.innerHTML=IC.user;
+  }
+}
+function renderAuthModal(){
+  var isLogged=!!(curUser&&accounts[curUser]);
+  $('authGuestView').hidden=isLogged;
+  $('authProfileView').hidden=!isLogged;
+  if(!isLogged){
+    $('authHdrTitle').textContent='เข้าสู่ระบบ';
+  }else{
+    var acc=accounts[curUser];
+    var showName=acc.displayName||acc.username;
+    $('authHdrTitle').textContent='โปรไฟล์ของคุณ';
+    $('profDispName').textContent=showName;
+    $('profUserHandle').textContent='@'+acc.username;
+    var bigAv=$('profBigAv'),bigContent=$('profBigAvContent');
+    if(acc.avatar){
+      bigAv.style.backgroundImage='url("'+acc.avatar+'")';
+      bigContent.innerHTML='';
+    }else{
+      bigAv.style.backgroundImage='';
+      bigContent.textContent=(Array.from(showName)[0]||'U').toUpperCase();
+    }
+    $('statFolders').textContent=folders.filter(function(f){return !f.split}).length;
+    $('statTracks').textContent=allTracks().length;
+    $('statLikes').textContent=likedTracks().length;
+    if(acc.updatedAt){
+      var d=new Date(acc.updatedAt);
+      var hh=('0'+d.getHours()).slice(-2),mm=('0'+d.getMinutes()).slice(-2);
+      $('profLastSaveLbl').textContent='ล่าสุด '+hh+':'+mm+' น.';
+    }
+  }
+}
+function openAuthModal(){
+  renderAuthModal();
+  $('authModal').hidden=false;
+  if(ov.indexOf('auth')<0)pushOv('auth');
+  renderGoogleBtn(0);
+}
+function closeAuthModal(fromPop){
+  if($('authModal').hidden)return;
+  $('authModal').hidden=true;
+  var idx=ov.indexOf('auth');
+  if(idx>=0){ov.splice(idx,1);if(!fromPop&&histOK){ignorePop++;try{history.back()}catch(e){ignorePop--}}}
+}
+function resizeAvatarDataURL(file){
+  return new Promise(function(res){
+    loadImg(file).then(function(im){
+      if(!im){res(null);return}
+      var size=180,c=document.createElement('canvas');
+      c.width=size;c.height=size;
+      var g=c.getContext('2d');
+      var s=Math.min(im.naturalWidth||im.width,im.naturalHeight||im.height);
+      var sx=((im.naturalWidth||im.width)-s)/2,sy=((im.naturalHeight||im.height)-s)/2;
+      g.drawImage(im,sx,sy,s,s,0,0,size,size);
+      res(c.toDataURL('image/jpeg',0.85));
+    });
+  });
+}
 
 /* ---------- library ---------- */
 function applyMeta(t,m){
@@ -991,7 +1236,6 @@ function pumpQueue(){while(qBusy<3&&q.length){qBusy++;work()}}
 function enqueueAll(){
   folders.forEach(function(f){f.tracks.forEach(function(t){if(!t.tagged&&!t.queued){t.queued=true;q.push(t)}})});
   pumpQueue()}
-/* เพลงที่กำลังเปิดดู/กำลังเล่น โหลดข้อมูลก่อน */
 function prioritize(L){
   var first=[];
   L.forEach(function(t){
@@ -1016,7 +1260,6 @@ async function work(){
       }catch(e){
         t.fails=(t.fails||0)+1;
         if(t.fails<2){q.push(t);continue}
-        /* อ่านไม่ได้จริงๆ: ใช้ชื่อไฟล์แทนไปก่อน แต่ไม่ล็อกว่าเสร็จ เพื่อให้ลองใหม่ได้ภายหลัง */
         try{applyMeta(t,{})}catch(e2){}
         t.tagged=false;t.queued=false}
       try{updateTrack(t)}catch(e3){}}
@@ -1027,8 +1270,8 @@ async function work(){
 function updateTrack(t){
   var r=rowsByKey[t.key];if(r&&r._t===t)fillTrackRow(r,t);
   if(cur===t){renderMini();if(ov.indexOf('now')>=0)renderNow()}}
-function askName(def){return new Promise(function(res){
-  var sh=$('sheet');sh.innerHTML='<div class="ask"><b>ตั้งชื่อโฟลเดอร์</b><input id="askIn" maxlength="60"><div class="ab"><button id="askNo">ยกเลิก</button><button id="askOk" class="pri">ตกลง</button></div></div>';
+function askName(def,titleTxt){return new Promise(function(res){
+  var sh=$('sheet');sh.innerHTML='<div class="ask"><b>'+(titleTxt||'ตั้งชื่อโฟลเดอร์')+'</b><input id="askIn" maxlength="60"><div class="ab"><button id="askNo">ยกเลิก</button><button id="askOk" class="pri">ตกลง</button></div></div>';
   $('sheetBg').hidden=false;var i=$('askIn');i.value=def;setTimeout(function(){i.focus();i.select()},60);
   sheetCb=function(){res(null)};
   $('askNo').onclick=function(){sheetCb=null;$('sheetBg').hidden=true;res(null)};
@@ -1044,10 +1287,10 @@ async function connectHandle(h){
   var f={id:id!==null?id:'m'+(++memId),name:h.name,kind:'dir',handle:h,tracks:[],added:rec.added,split:hasSub,parentId:null,skip:[]};
   folders.push(f);
   if(hasSub){
-    await syncSplit(f,true);renderAll();enqueueAll();
+    await syncSplit(f,true);renderAll();enqueueAll();saveAccountSnapshot(true);
     var kids=folders.filter(function(x){return x.parentId===f.id}),n=0;kids.forEach(function(k){n+=k.tracks.length});
     toast(kids.length?'เพิ่ม “'+f.name+'” แยกเป็น '+kids.length+' โฟลเดอร์ รวม '+n+' เพลง':'ไม่พบไฟล์เพลงใน “'+f.name+'”');return}
-  await syncFolder(f,true);renderAll();enqueueAll();
+  await syncFolder(f,true);renderAll();enqueueAll();saveAccountSnapshot(true);
   toast(f.tracks.length?'เพิ่ม “'+f.name+'” '+f.tracks.length+' เพลง':'ไม่พบไฟล์เพลงใน “'+f.name+'”')}
 async function addBlobFiles(files){
   files=files.filter(function(f){return f.type.indexOf('audio')===0||AUD.test(f.name)});
@@ -1065,7 +1308,7 @@ async function addBlobFiles(files){
       var r={fid:fo.id,name:cleanName(fl.name),blob:fl},rid=await dbo('files','readwrite',function(s){return s.add(r)});
       if(rid===null){rid='m'+(++memId);lost++}r.id=rid;fo.tracks.push(mkBlob(r));added++}
     sortTracks(fo)}
-  renderAll();enqueueAll();toast('เพิ่ม '+added+' เพลง'+(lost?' (จำไม่ได้ '+lost+' เพลง เพราะพื้นที่เก็บไม่พอ)':''))}
+  renderAll();enqueueAll();saveAccountSnapshot(true);toast('เพิ่ม '+added+' เพลง'+(lost?' (จำไม่ได้ '+lost+' เพลง เพราะพื้นที่เก็บไม่พอ)':''))}
 async function addFolder(){
   if(!HAS_FS){$('fdir').click();return}
   var h;try{h=await window.showDirectoryPicker({mode:'read'})}catch(e){return}
@@ -1083,7 +1326,7 @@ async function removeFolder(f){
     var c=folderById(f.parentId);
     if(c){c.skip=c.skip||[];var key=f.flat?'*root*':f.subName;if(key&&c.skip.indexOf(key)<0)c.skip.push(key);await saveFolderRec(c)}}
   await removeOne(f);
-  renderAll();toast('ลบโฟลเดอร์ “'+nm+'” แล้ว (ไฟล์ในเครื่องไม่ถูกลบ)')}
+  renderAll();saveAccountSnapshot(true);toast('ลบโฟลเดอร์ “'+nm+'” แล้ว (ไฟล์ในเครื่องไม่ถูกลบ)')}
 async function resync(){
   var ds=rootDirs();if(!ds.length)return;
   lastSync=Date.now();await Promise.all(ds.map(function(f){return syncRoot(f,false)}));renderAll();enqueueAll()}
@@ -1127,7 +1370,7 @@ async function load(t,o){
   var old=url;url=URL.createObjectURL(blob);au.src=url;if(old)URL.revokeObjectURL(old);
   var tm=o.time!==undefined?o.time:(pendingT&&pendingT.key===t.key?pendingT.t:0);pendingT=null;
   if(tm){au.addEventListener('loadedmetadata',function f(){au.removeEventListener('loadedmetadata',f);try{au.currentTime=Math.min(tm,(au.duration||tm)-.5)}catch(e){}})}
-  lp[t.fid]=Date.now();if(Date.now()-lpSave>4000){lpSave=Date.now();kvSet('lp',lp)}
+  lp[t.fid]=Date.now();if(Date.now()-lpSave>4000){lpSave=Date.now();kvSet('lp',lp);saveAccountSnapshot(true)}
   curChanged();return true}
 async function start(t,noHist){
   var prev=cur;if(!t.tagged)prioritize([t]);
@@ -1209,18 +1452,22 @@ function setShuffle(v,quiet){
   if(shuffleOn&&ctx&&ctx.list){
     resetShuffleCycle(cur);
   }
+  saveAccountSnapshot(true);
   if(!quiet)toast(shuffleOn?'เปิดโหมดสุ่มเพลง':'ปิดโหมดสุ่มเพลง')}
 function setRepeat(m,quiet){
   repeat=m;au.loop=(m===2&&!sleepEnd);pref('rep',m);
+  saveAccountSnapshot(true);
   if(!quiet)toast(m===0?'ปิดเล่นซ้ำ':m===1?'เล่นซ้ำทั้งรายการ':'เล่นเพลงนี้ซ้ำ')}
 function setMute(m,quiet){
   au.muted=m;pref('muted',m?'1':'0');
   var d=$('nDev');d.classList.toggle('off',m);$('nDevIc').innerHTML=m?IC.mute:IC.speaker;$('nDevTx').textContent=m?'ปิดเสียงอยู่ (เพลงยังเล่นต่อ)':'ลำโพงเครื่อง';
+  saveAccountSnapshot(true);
   if(!quiet)toast(m?'ปิดเสียงแล้ว (เพลงยังเล่นต่อ)':'เปิดเสียงแล้ว')}
 function toggleLike(t){
   if(!t)return;
   if(likes[t.key])delete likes[t.key];else likes[t.key]=1;
   kvSet('likes',Object.keys(likes));
+  saveAccountSnapshot(true);
   syncLikeBtns();
   toast(likes[t.key]?'เพิ่มในเพลงที่ถูกใจแล้ว':'นำออกจากเพลงที่ถูกใจแล้ว');
   renderMini();if(ov.indexOf('now')>=0)renderNow();
@@ -1247,7 +1494,11 @@ au.onloadedmetadata=function(){if(cur&&!cur.dur&&isFinite(au.duration)){cur.dur=
 au.ontimeupdate=function(){
   prog();var n=Date.now();
   if(!seeking&&!$('nBg').hidden&&bgVisible()&&isFinite(au.currentTime))seekBgVideo(au.currentTime,true);
-  if(cur&&n-lastSave>2000){lastSave=n;pref('last',JSON.stringify({key:cur.key,t:au.currentTime,src:ctx&&ctx.src}))}};
+  if(cur&&n-lastSave>2000){
+    lastSave=n;
+    pref('last',JSON.stringify({key:cur.key,t:au.currentTime,src:ctx&&ctx.src}));
+    saveAccountSnapshot(true);
+  }};
 au.onended=function(){
   if(sleepEnd){sleepEnd=false;au.loop=(repeat===2);updateSleepUI();showStopped();toast('หมดเวลาตั้งปิดแล้ว หยุดเล่นเพลง');return}
   nextTrack(1,true)};
@@ -1662,7 +1913,8 @@ function pushOv(n){ov.push(n);try{history.pushState({n:n},'')}catch(e){histOK=fa
 function hideOv(n){
   if(n==='list'){$('sList').hidden=true;listSrc=null}
   else if(n==='now'){if(bgOnly||bgPrefLandscape){bgOnly=false;bgPrefLandscape=false;syncBgOnlyUI()}$('sNow').hidden=true;var v=$('nBgVid');if(v)v.pause();syncBgVideo()}
-  else if(n==='bg')closeBgEditor(true)}
+  else if(n==='bg')closeBgEditor(true)
+  else if(n==='auth')closeAuthModal(true)}
 function closeTop(fromPop){
   var n=ov.pop();if(!n)return;hideOv(n);
   if(!fromPop&&histOK){ignorePop++;try{history.back()}catch(e){ignorePop--}}}
@@ -1674,20 +1926,132 @@ window.addEventListener('popstate',function(){
   if(!$('sheetBg').hidden){closeSheet();pushOv('sheet-guard');ov.pop();return}
   closeTop(true)});
 document.addEventListener('keydown',function(e){
-  if(e.code==='Escape'){if(!$('bgModal').hidden)closeBgEditor(false);else if(!$('sheetBg').hidden)closeSheet();else if(ov.length)closeTop(false)}
+  if(e.code==='Escape'){if(!$('authModal').hidden)closeAuthModal(false);else if(!$('bgModal').hidden)closeBgEditor(false);else if(!$('sheetBg').hidden)closeSheet();else if(ov.length)closeTop(false)}
   else if(e.code==='Space'&&e.target.tagName!=='INPUT'&&e.target.tagName!=='BUTTON'){e.preventDefault();togglePlay()}});
 
 /* ---------- render everything ---------- */
 function renderAll(){
+  renderProfileHeader();
   if(!$('sLib').hidden)renderLib();
   if(!$('sSearch').hidden)renderSearch();
   if(listSrc)renderList();
-  renderMini();if(ov.indexOf('now')>=0)renderNow()}
+  renderMini();if(ov.indexOf('now')>=0)renderNow();
+  if(!$('authModal').hidden)renderAuthModal()}
 
 /* ---------- wiring ---------- */
 fillIcons();
 syncLikeBtns();
 $('bAdd').onclick=$('tAdd').onclick=addFolder;
+
+/* Profile & Auth events */
+$('bProfile').onclick=openAuthModal;
+$('authClose').onclick=function(){closeAuthModal(false)};
+$('authForm').onsubmit=function(e){
+  e.preventDefault();
+  var uname=$('authUserIn').value.trim();
+  var pass=$('authPassIn').value;
+  var nick=$('authNameIn').value.trim();
+  if(!uname){toast('กรุณากรอกชื่อผู้ใช้หรืออีเมล');return}
+  if(pass.length<4){toast('รหัสผ่านต้องมีอย่างน้อย 4 ตัวอักษร');return}
+  var key=uname.toLowerCase(),acc=accounts[key];
+  if(acc){
+    if(acc.provider==='google'){toast('บัญชีนี้ใช้ล็อกอินด้วย Google กรุณากดปุ่ม Google');return}
+    if(acc.pass!==pass){toast('รหัสผ่านไม่ถูกต้อง');return}
+    loginAs(key);
+    toast('ยินดีต้อนรับกลับมา '+(acc.displayName||acc.username));
+  }else{
+    createAccount(key,{username:uname,displayName:nick||uname,pass:pass,provider:'password'});
+    toast('สร้างบัญชีใหม่และเข้าสู่ระบบแล้ว');
+  }
+  $('authPassIn').value='';$('authNameIn').value='';
+};
+function createAccount(key,fields){
+  var acc=Object.assign({avatar:null,createdAt:Date.now(),updatedAt:Date.now(),likes:Object.keys(likes),lp:lp,prefs:{sort:sortMode,grid:gridMode,shuf:shuffleOn,rep:repeat,muted:au.muted,last:pref('last')||null}},fields);
+  accounts[key]=acc;
+  curUser=key;
+  saveAccountSnapshot(true);
+  renderProfileHeader();
+  renderAuthModal();
+}
+function loginAs(key){
+  curUser=key;
+  kvSet('curUser',key);
+  applyAccountData(key);
+  renderProfileHeader();
+  renderAuthModal();
+}
+function renderGoogleBtn(tries){
+  var box=$('gsiBtn');
+  if(!box||curUser)return;
+  if(GOOGLE_CLIENT_ID.indexOf('YOUR_')===0){box.innerHTML='<span class="auth-hint">ยังไม่ได้ตั้งค่า Google Client ID ในไฟล์</span>';return}
+  if(!(window.google&&google.accounts&&google.accounts.id)){
+    if((tries||0)<30)setTimeout(function(){renderGoogleBtn((tries||0)+1)},300);
+    else box.innerHTML='<span class="auth-hint">โหลดปุ่ม Google ไม่สำเร็จ</span>';
+    return;
+  }
+  if(!gsiReady){google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:onGoogleCred});gsiReady=true}
+  box.innerHTML='';
+  var w=Math.max(200,Math.min(box.clientWidth||300,400));
+  google.accounts.id.renderButton(box,{type:'standard',theme:'filled_black',size:'large',shape:'pill',text:'continue_with',width:w});
+}
+function onGoogleCred(resp){
+  try{
+    var part=resp.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
+    var bytes=Uint8Array.from(atob(part),function(c){return c.charCodeAt(0)});
+    var info=JSON.parse(new TextDecoder().decode(bytes));
+    var key='google:'+info.sub,acc=accounts[key];
+    if(!acc){
+      var nick=$('authNameIn').value.trim();
+      createAccount(key,{username:info.email||info.name||info.sub,displayName:nick||info.name||info.email||'ผู้ใช้ Google',provider:'google',email:info.email||null,pass:null,avatar:info.picture||null});
+      toast('สร้างบัญชี Google และเข้าสู่ระบบแล้ว');
+    }else{
+      loginAs(key);
+      toast('ยินดีต้อนรับกลับมา '+(acc.displayName||acc.username));
+    }
+    $('authNameIn').value='';
+  }catch(err){toast('เข้าสู่ระบบด้วย Google ไม่สำเร็จ')}
+}
+$('profBigAv').onclick=$('profChangePicBtn').onclick=function(){$('favatar').click()};
+$('favatar').onchange=async function(e){
+  var f=e.target.files&&e.target.files[0];
+  e.target.value='';
+  if(!f||!curUser||!accounts[curUser])return;
+  var dataUrl=await resizeAvatarDataURL(f);
+  if(!dataUrl){toast('อัปโหลดรูปไม่สำเร็จ');return}
+  accounts[curUser].avatar=dataUrl;
+  saveAccountSnapshot(true);
+  renderProfileHeader();
+  renderAuthModal();
+  toast('เปลี่ยนรูปโปรไฟล์แล้ว');
+};
+$('profEditNameBtn').onclick=async function(){
+  if(!curUser||!accounts[curUser])return;
+  var acc=accounts[curUser];
+  var newName=await askName(acc.displayName||acc.username,'แก้ไขชื่อที่แสดงในโปรไฟล์');
+  if(!newName)return;
+  acc.displayName=newName;
+  saveAccountSnapshot(true);
+  renderProfileHeader();
+  renderAuthModal();
+  toast('เปลี่ยนชื่อโปรไฟล์เรียบร้อย');
+};
+$('profForceSaveBtn').onclick=function(){
+  saveAccountSnapshot(false);
+  renderAuthModal();
+};
+$('profLogoutBtn').onclick=async function(){
+  saveAccountSnapshot(true);
+  curUser=null;
+  kvSet('curUser',null);
+  likes={};
+  (await kvGet('likes',[])).forEach(function(k){likes[k]=1});
+  lp=(await kvGet('lp',{}))||{};
+  syncLikeBtns();
+  renderProfileHeader();
+  renderAll();
+  toast('ออกจากระบบแล้ว');
+};
+
 function clearTrackMeta(t){
   t.tagged=false;t.queued=false;t.fails=0;t.title='';t.artist='';t.album='';t.explicit=false;t.cover=null;t.thumb=null;t.hue=undefined;t.dur=0;
   if(t.cu){URL.revokeObjectURL(t.cu);t.cu=null}
@@ -1715,7 +2079,6 @@ async function resetScan(){
   if(cur)prioritize([cur]);
   enqueueAll();
   if(locked)toast('สแกนบางส่วน มี '+locked+' โฟลเดอร์ที่ยังไม่ได้อนุญาต',true)}
-/* โหลดเฉพาะเพลงที่ชื่อ ศิลปิน หรือปกยังขาด โดยไม่ล้างของที่โหลดครบแล้ว */
 function retryMissing(){
   if(qBusy>0){toast('กำลังโหลดอยู่ รอสักครู่',true);return}
   var n=0;
@@ -1731,13 +2094,13 @@ $('bMore').onclick=function(){
 $('bSearch').onclick=$('tSearch').onclick=function(){showTab('search')};
 $('tLib').onclick=function(){showTab('lib')};
 $('chips').onclick=function(e){var b=e.target.closest('.chip');if(!b)return;view=b.dataset.v;renderLib()};
-$('bSort').onclick=function(){sortMode=sortMode==='recent'?'name':'recent';pref('sort',sortMode);renderLib()};
-$('bGrid').onclick=function(){gridMode=!gridMode;pref('grid',gridMode?'1':'0');renderLib()};
-$('fdir').onchange=function(e){var f=Array.prototype.slice.call(e.target.files);e.target.value='';addBlobFiles(f)};
+$('bSort').onclick=function(){sortMode=sortMode==='recent'?'name':'recent';pref('sort',sortMode);saveAccountSnapshot(true);renderLib()};
+$('bGrid').onclick=function(){gridMode=!gridMode;pref('grid',gridMode?'1':'0');saveAccountSnapshot(true);renderLib()};
+$('fdir').onchange=function(e){var f=Array.prototype.slice.call(e.target.files||[]);e.target.value='';if(f.length)addBlobFiles(f)};
 
 $('bgClose').onclick=function(){closeBgEditor(false)};
 $('bgPick').onclick=function(){$('fbg').click()};
-$('fbg').onchange=function(e){var f=e.target.files&&e.target.files[0];e.target.value='';handleBgFile(f)};
+$('fbg').onchange=function(e){var f=e.target.files&&e.target.files[0];e.target.value='';if(f)handleBgFile(f)};
 $('bgZoom').oninput=function(){if(!bgState)return;bgState.zoom=parseFloat(this.value)||1;var st=$('bgStage');layoutBgVideo($('bgPrevVid'),st.clientWidth,st.clientHeight,bgState)};
 $('bgBlurSw').onclick=function(){if(!bgState)return;bgState.blur=!bgState.blur;renderBgEditor()};
 $('bgSyncSw').onclick=function(){
@@ -1950,6 +2313,11 @@ function activeBgCheck(){
   return true;
 }
 $('nClose').onclick=function(){closeTop(false)};
+$('bSettings').onclick=function(){openSheet(null,[
+  {icon:'user',label:curUser?'โปรไฟล์ของฉัน ('+(accounts[curUser]&&(accounts[curUser].displayName||accounts[curUser].username))+')':'เข้าสู่ระบบ',sub:curUser?'ดูข้อมูลบัญชีและเปลี่ยนรูปโปรไฟล์':'ล็อกอินเพื่อบันทึกข้อมูลอัตโนมัติ',go:openAuthModal},
+  {icon:'dots',label:'ธีมและหน้าตา',sub:'เร็วๆนี้'},
+  {icon:'dots',label:'การเล่นเพลง',sub:'เร็วๆนี้'},
+  {icon:'dots',label:'เกี่ยวกับ Spotioff',sub:'เร็วๆนี้'}],'ตั้งค่า')};
 $('nMenu').onclick=nowMenu;$('nQueue').onclick=queueSheet;$('nTimer').onclick=timerSheet;
 $('nShare').onclick=function(){if(cur)shareTrack(cur)};
 $('nLike').onclick=function(){toggleLike(cur)};
@@ -1969,6 +2337,9 @@ document.addEventListener('click',function(){
 (async function init(){
   try{db=await openDB()}catch(e){db=null;toast('เบราว์เซอร์นี้เก็บข้อมูลถาวรไม่ได้ (เช่นโหมดส่วนตัว)')}
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+  accounts=await kvGet('accounts',{})||{};
+  curUser=await kvGet('curUser',null);
+  if(curUser&&!accounts[curUser])curUser=null;
   sortMode=pref('sort')==='name'?'name':'recent';gridMode=pref('grid')==='1';
   if(db){
     var fs=await dbo('folders','readonly',function(s){return s.getAll()})||[],
@@ -1983,8 +2354,23 @@ document.addEventListener('click',function(){
     ix.forEach(function(r){var f=folderById(r.fid);if(!f||f.kind!=='dir')return;
       f.tracks=r.list.map(function(o){var t={key:'d'+f.id+':'+o.path,fid:f.id,name:o.name,path:o.path,handle:null,src:'dir'},c=metaCache[t.key];if(c)applyMeta(t,c);return t})});
     folders.forEach(sortTracks)}
-  (await kvGet('likes',[])).forEach(function(k){likes[k]=1});lp=await kvGet('lp',{});
-  setShuffle(pref('shuf')==='1',true);setRepeat(+pref('rep')||0,true);setMute(pref('muted')==='1',true);
+  if(curUser&&accounts[curUser]){
+    var acc=accounts[curUser];
+    (acc.likes||[]).forEach(function(k){likes[k]=1});
+    lp=acc.lp||{};
+    if(acc.prefs){
+      sortMode=acc.prefs.sort==='name'?'name':'recent';
+      gridMode=!!acc.prefs.grid;
+      setShuffle(!!acc.prefs.shuf,true);
+      setRepeat(+acc.prefs.rep||0,true);
+      setMute(!!acc.prefs.muted,true);
+      if(acc.prefs.last)pref('last',acc.prefs.last);
+    }
+  }else{
+    (await kvGet('likes',[])).forEach(function(k){likes[k]=1});lp=await kvGet('lp',{});
+    setShuffle(pref('shuf')==='1',true);setRepeat(+pref('rep')||0,true);setMute(pref('muted')==='1',true);
+  }
+  renderProfileHeader();
   renderLib();
   await Promise.all(rootDirs().map(function(f){return syncRoot(f,false)}));
   renderAll();enqueueAll();
