@@ -356,6 +356,8 @@ body.playing .eqi u{animation-play-state:running}
 .bg-mini-btn{padding:8px 9px;background:#383838}
 .bg-sync-info{margin-top:0!important;border:1px solid rgba(30,215,96,.2);font-size:13px}
 @media(max-width:360px){.bg-sync-grid{grid-template-columns:1fr}.bg-tcard-in input{font-size:16px}}
+.app{height:var(--vvh,100dvh)}
+body.force-landscape .app{height:100vw}
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -2332,6 +2334,26 @@ var asked=false;
 document.addEventListener('click',function(){
   if(asked)return;var f=folders.find(function(x){return x.kind==='dir'&&x.ok===false});
   if(f){asked=true;unlockFolder(f).then(function(){renderAll();enqueueAll()})}});
+
+/* ---------- keyboard-safe layout ---------- */
+(function(){
+  var root=document.documentElement;
+  function fit(){
+    if(window.visualViewport)root.style.setProperty('--vvh',visualViewport.height+'px');
+  }
+  if(window.visualViewport){
+    visualViewport.addEventListener('resize',fit);
+    visualViewport.addEventListener('scroll',fit);
+    fit();
+  }
+  document.addEventListener('focusin',function(e){
+    var t=e.target;
+    if(!t||t.tagName!=='INPUT')return;
+    setTimeout(function(){
+      try{t.scrollIntoView({block:'center',behavior:'smooth'})}catch(err){}
+    },320);
+  });
+})();
 
 /* ---------- init ---------- */
 (async function init(){
