@@ -30,13 +30,29 @@ body.force-landscape .app{
   transform:translate(-50%,-50%) rotate(90deg);
   transform-origin:center center;
 }
-.scr{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg);padding-top:env(safe-area-inset-top,0px);z-index:1}
+
+/* ---- Home & Folder Video Background Layers ---- */
+.home-bg,.folder-bg{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:#000}
+.home-bg video,.folder-bg video{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;transform-origin:center center;transition:filter .25s}
+.home-bg.blur video,.folder-bg.blur video{filter:blur(16px) brightness(.72);transform:scale(1.12)}
+.home-bg::after,.folder-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.42) 0%,rgba(0,0,0,.28) 42%,rgba(0,0,0,.82) 84%,#121212 100%)}
+
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg);padding-top:env(safe-area-inset-top,0px);z-index:1;transition:background .25s}
+#sLib.has-home-bg{background:rgba(18,18,18,.32)}
+#sLib.has-home-bg .lib-top,#sLib.has-home-bg .chips,#sLib.has-home-bg .libscroll{position:relative;z-index:2}
+#sLib.has-home-bg .lib-top{background:linear-gradient(180deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,0) 100%)}
+
+#sList{z-index:3;background:linear-gradient(180deg,hsl(var(--lh) 42% 30%) 0,#121212 380px)}
+#sList.has-folder-bg{background:#000}
+#sList.has-folder-bg .lh,#sList.has-folder-bg .lbody{position:relative;z-index:2}
+
 .ib{width:42px;height:42px;display:grid;place-items:center;flex:none;border-radius:50%;color:#fff;transition:background .15s,color .15s,transform .12s}
 .ib:active{background:rgba(255,255,255,.1);transform:scale(.93)}
 .ib svg{width:24px;height:24px}
 .ib.sm svg{width:20px;height:20px;color:var(--sub)}
 .ib.on{color:var(--g)!important}
-#lShuf{position:relative}
+#lShuf{position:relative;color:#fff}
+#lShuf.on{color:var(--g)!important}
 #lShuf.on::after{content:"";position:absolute;bottom:4px;left:50%;margin-left:-2.5px;width:5px;height:5px;border-radius:50%;background:var(--g)}
 .sp{flex:1}
 .eb{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:3px;background:rgba(255,255,255,.65);color:#121212;font:800 10px/1 var(--f);font-style:normal;flex:none;margin-right:6px}
@@ -70,12 +86,12 @@ body.force-landscape .app{
   color:#e2e2e2;
   padding:6px 8px;
   border-radius:999px;
-  background:rgba(255,255,255,.06);
+  background:rgba(255,255,255,.08);
   white-space:nowrap;
   flex:none;
   transition:color .15s,background .15s;
 }
-.top-sort-ctrl .sort-btn:active{color:#fff;background:rgba(255,255,255,.12)}
+.top-sort-ctrl .sort-btn:active{color:#fff;background:rgba(255,255,255,.14)}
 .top-sort-ctrl .sort-btn svg{width:17px;height:17px;color:var(--sub)}
 #bGrid{
   width:34px;
@@ -85,17 +101,17 @@ body.force-landscape .app{
   border-radius:50%;
   flex:none;
   color:#e2e2e2;
-  background:rgba(255,255,255,.07);
+  background:rgba(255,255,255,.08);
   transition:color .15s,background .15s,transform .12s;
 }
-#bGrid:active{color:#fff;background:rgba(255,255,255,.14);transform:scale(.93)}
+#bGrid:active{color:#fff;background:rgba(255,255,255,.15);transform:scale(.93)}
 #bGrid svg{width:17px;height:17px}
 
 .lib-acts{display:flex;align-items:center;gap:6px;flex:none}
 .lib-acts .ib{
   width:34px;
   height:34px;
-  background:rgba(255,255,255,.07);
+  background:rgba(255,255,255,.08);
 }
 .lib-acts .ib svg{
   width:18px;
@@ -109,7 +125,7 @@ body.force-landscape .app{
   gap:6px;
   padding:4px 12px 9px 14px;
   flex:none;
-  border-bottom:1px solid rgba(255,255,255,.05);
+  border-bottom:1px solid rgba(255,255,255,.06);
   margin-bottom:4px;
   width:100%;
 }
@@ -118,8 +134,8 @@ body.force-landscape .app{
   min-width:0;
   padding:7px 8px;
   border-radius:999px;
-  background:rgba(255,255,255,.08);
-  border:1px solid rgba(255,255,255,.06);
+  background:rgba(255,255,255,.1);
+  border:1px solid rgba(255,255,255,.08);
   color:#e2e2e2;
   font-size:12px;
   font-weight:700;
@@ -138,7 +154,17 @@ body.force-landscape .app{
   box-shadow:0 2px 10px rgba(30,215,96,.25);
 }
 
-.libscroll{flex:1;min-height:0;overflow-y:auto;padding:4px 14px calc(140px + env(safe-area-inset-bottom,0px));overscroll-behavior:contain}
+.libscroll{
+  flex:1;
+  min-height:0;
+  overflow-y:auto;
+  padding:4px 14px calc(70px + env(safe-area-inset-bottom,0px));
+  overscroll-behavior:contain;
+  transition:padding-bottom .18s ease;
+}
+body.has-mini .libscroll{
+  padding-bottom:calc(122px + env(safe-area-inset-bottom,0px));
+}
 .row{
   display:flex;
   align-items:center;
@@ -156,7 +182,6 @@ body.force-landscape .app{
 .row small{display:flex;align-items:center;font-size:13px;color:var(--sub);margin-top:2px;overflow:hidden;white-space:nowrap}
 .row small .pin{width:14px;height:14px;color:var(--g);margin-right:6px;fill:currentColor;stroke:none}
 
-/* มุมมอง Grid ให้การ์ดและรูปโฟลเดอร์ทุกอันเท่ากันเป๊ะ (minmax(0, 1fr)) */
 .libscroll.grid{
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
@@ -191,11 +216,10 @@ body.force-landscape .app{
 .gbtn2{margin-top:18px;background:var(--g);color:#000;font-weight:800;padding:12px 24px;border-radius:999px;font-size:15px}
 
 /* ---- bottom nav + mini player ---- */
-.bnav{position:absolute;left:0;right:0;bottom:0;z-index:6;display:flex;height:calc(58px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:linear-gradient(180deg,rgba(18,18,18,.82),#121212 36%);border-top:1px solid rgba(255,255,255,.05)}
+.bnav{position:absolute;left:0;right:0;bottom:0;z-index:6;display:flex;height:calc(58px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:linear-gradient(180deg,rgba(18,18,18,.88),#121212 36%);border-top:1px solid rgba(255,255,255,.05)}
 .bnav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--sub);font-size:11px;font-weight:600}
 .bnav button.on{color:#fff}.bnav svg{width:23px;height:23px}.bnav i{font-style:normal}
 
-/* ปรับขนาดแถบเล่นเพลง (Mini Player) ให้เล็กลงและเพรียวขึ้น */
 .mini{
   position:absolute;
   left:10px;
@@ -229,25 +253,55 @@ body.force-landscape .app{
 .mini .ic-pause{display:none}.mini.pl .ic-pause{display:block}.mini.pl .ic-play{display:none}
 
 /* ---- folder / list page ---- */
-#sList{z-index:3;background:linear-gradient(180deg,hsl(var(--lh) 42% 30%) 0,#121212 380px)}
 .lh{display:flex;align-items:center;height:56px;padding:0 4px;flex:none;position:relative;z-index:4;transition:background .2s}
 .lh.solid{background:hsl(var(--lh) 42% 24%)}
+#sList.has-folder-bg .lh.solid{background:rgba(18,18,18,.78)}
 .lh b{position:absolute;left:56px;right:80px;text-align:center;font-size:17px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:0;transition:opacity .2s}
 .lh.solid b{opacity:1}
-.lbody{flex:1;min-height:0;overflow-y:auto;padding-bottom:calc(140px + env(safe-area-inset-bottom,0px));overscroll-behavior:contain}
+
+.lbody{
+  flex:1;
+  min-height:0;
+  overflow-y:auto;
+  padding-bottom:calc(70px + env(safe-area-inset-bottom,0px));
+  overscroll-behavior:contain;
+  transition:padding-bottom .18s ease;
+}
+body.has-mini .lbody{
+  padding-bottom:calc(122px + env(safe-area-inset-bottom,0px));
+}
 .lhero{padding:6px 16px 14px}
 .lhero .thumb{width:min(52%,200px);height:auto;aspect-ratio:1;margin:0 auto 18px;border-radius:10px;box-shadow:0 10px 36px rgba(0,0,0,.5)}
 .lhero h2{margin:0;font-size:26px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
 .lhero p{margin:4px 0 0;color:var(--sub);font-size:14px}
-.lact{display:flex;align-items:center;gap:8px;margin-top:10px}
-.shuf-play-btn{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 16px;border-radius:999px;background:rgba(255,255,255,.12);color:#fff;font-size:13px;font-weight:700;transition:transform .12s,background .15s}
+.lact{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px}
+.shuf-play-btn{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 16px;border-radius:999px;background:rgba(255,255,255,.12);color:#fff;font-size:13px;font-weight:700;transition:transform .12s,background .15s,color .15s}
 .shuf-play-btn:active{transform:scale(.95);background:rgba(255,255,255,.22)}
-.shuf-play-btn svg{width:18px;height:18px;color:var(--g)}
+.shuf-play-btn svg{width:18px;height:18px;color:currentColor}
+.shuf-play-btn.on{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.35)}
+
+.bg-out-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  height:36px;
+  padding:0 14px;
+  border-radius:999px;
+  background:rgba(255,255,255,.12);
+  color:#fff;
+  font-size:12.5px;
+  font-weight:700;
+  border:1px solid rgba(255,255,255,.14);
+  transition:transform .12s,background .15s,color .15s;
+}
+.bg-out-btn:active{transform:scale(.95)}
+.bg-out-btn svg{width:17px;height:17px}
+.bg-out-btn.on{background:rgba(30,215,96,.2);color:var(--g);border-color:rgba(30,215,96,.4)}
+
 .fab{position:absolute;right:16px;top:calc(env(safe-area-inset-top,0px) + 34px);z-index:5;width:54px;height:54px;aspect-ratio:1/1;flex:none;border-radius:50%;background:var(--g);color:#000;display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,.45)}
 .fab svg{width:25px;height:25px}
 .fab .ic-pause{display:none}.fab.pl .ic-pause{display:block}.fab.pl .ic-play{display:none}
 
-/* ปรับขนาดแถวรายการเพลงให้เล็กลงกระชับขึ้น */
 .trow{display:flex;align-items:center;gap:12px;padding:5px 8px 5px 16px;cursor:pointer;content-visibility:auto;contain-intrinsic-size:auto 58px}
 .trow:active{background:rgba(255,255,255,.06)}
 .trow .thumb{width:46px;height:46px;border-radius:6px;box-shadow:none}
@@ -404,16 +458,17 @@ body.playing .eqi u{animation-play-state:running}
 #nSeek::-moz-range-track{height:28px;background:transparent}
 #nSeek::-moz-range-thumb{width:12px;height:28px;background:transparent;border:0}
 .tm{display:flex;justify-content:space-between;font-size:12px;color:rgba(255,255,255,.65);font-variant-numeric:tabular-nums}
-.np-ctl{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:12px 0 8px}
-.ci{position:relative;width:48px;height:48px;aspect-ratio:1/1;flex:none;display:grid;place-items:center;border-radius:50%;color:#fff;transition:color .15s}
-.ci svg{width:26px;height:26px}
+.np-ctl{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:12px 0 8px}
+.ci{position:relative;width:44px;height:44px;aspect-ratio:1/1;flex:none;display:grid;place-items:center;border-radius:50%;color:#fff;transition:color .15s,transform .12s}
+.ci:active{transform:scale(.92)}
+.ci svg{width:24px;height:24px}
 .ci.on{color:var(--g)!important}
-.ci.on::after{content:"";position:absolute;bottom:5px;left:50%;margin-left:-2px;width:4px;height:4px;border-radius:50%;background:currentColor}
-.ci small{position:absolute;bottom:1px;font-size:10px;font-weight:700;white-space:nowrap}
+.ci.on::after{content:"";position:absolute;bottom:4px;left:50%;margin-left:-2px;width:4px;height:4px;border-radius:50%;background:currentColor}
+.ci small{position:absolute;bottom:0px;font-size:9.5px;font-weight:700;white-space:nowrap}
 #nTimer.on::after{display:none}
-.ppb{width:68px;height:68px;min-width:68px;min-height:68px;max-width:68px;max-height:68px;aspect-ratio:1/1;flex:none;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center;padding:0;transition:transform .12s}
+.ppb{width:64px;height:64px;min-width:64px;min-height:64px;max-width:64px;max-height:64px;aspect-ratio:1/1;flex:none;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center;padding:0;transition:transform .12s}
 .ppb:active{transform:scale(.94)}
-.ppb svg{width:30px;height:30px}
+.ppb svg{width:28px;height:28px}
 .ppb .ic-pause{display:none}body.playing .ppb .ic-pause{display:block}body.playing .ppb .ic-play{display:none}
 .np-bot{display:flex;align-items:center;gap:4px;margin-top:6px}
 .dev{display:flex;align-items:center;gap:10px;color:var(--g);font-size:14px;font-weight:600;padding:8px 0}
@@ -472,6 +527,7 @@ body.playing .eqi u{animation-play-state:running}
 
   <!-- หน้าหลัก -->
   <section class="scr" id="sLib">
+    <div class="home-bg" id="hBg" hidden><video id="hBgVid" muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback></video></div>
     <header class="lib-top">
       <div class="top-sort-ctrl">
         <button class="sort-btn" id="bSort"><span data-ic="sort"></span><span id="sortLbl">ล่าสุด</span></button>
@@ -499,6 +555,7 @@ body.playing .eqi u{animation-play-state:running}
 
   <!-- หน้ารายการเพลงในโฟลเดอร์ -->
   <section class="scr" id="sList" hidden>
+    <div class="folder-bg" id="fBg" hidden><video id="fBgVid" muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback></video></div>
     <div class="lh" id="lh"><button class="ib" id="lBack" aria-label="กลับ" data-ic="back"></button><b id="lhTitle"></b></div>
     <button class="fab" id="lFab" aria-label="เล่นหรือหยุด"><span class="ic-play" data-ic="play"></span><span class="ic-pause" data-ic="pause"></span></button>
     <div class="lbody" id="lBody">
@@ -506,8 +563,9 @@ body.playing .eqi u{animation-play-state:running}
         <div class="thumb" id="lBig"></div>
         <h2 id="lTitle"></h2><p id="lMeta"></p>
         <div class="lact">
-          <button class="ib" id="lShuf" aria-label="สุ่มเพลง" data-ic="shuffle"></button>
+          <button class="ib" id="lShuf" aria-label="เล่นทั้งโฟลเดอร์ซ้ำ" data-ic="shuffle"></button>
           <button class="shuf-play-btn" id="lShufPlay" aria-label="สุ่มเล่นทันที"><span data-ic="shuffle"></span><span>สุ่มเล่น</span></button>
+          <button class="bg-out-btn" id="lBgOutBtn" hidden aria-label="เปิดหรือปิดวิดีโอพื้นหลังหน้าโฟลเดอร์และหน้าหลัก"><span id="lBgOutIc" data-ic="video"></span><span id="lBgOutTx">ปิดวิดีโอพื้นหลัง</span></button>
         </div>
       </div>
       <div id="lTracks"></div>
@@ -552,15 +610,16 @@ body.playing .eqi u{animation-play-state:running}
         <div class="tm"><span id="nEl">0:00</span><span id="nDur">0:00</span></div>
       </div>
       <div class="np-ctl">
-        <button class="ci" id="nShuf" aria-label="สุ่มเพลง" data-ic="shuffle"></button>
+        <button class="ci" id="nShuf" aria-label="เล่นทั้งรายการซ้ำ" data-ic="shuffle"></button>
         <button class="ci" id="nPrev" aria-label="เพลงก่อนหน้า" data-ic="prev"></button>
         <button class="ppb" id="nPP" aria-label="เล่นหรือหยุด"><span class="ic-play" data-ic="play"></span><span class="ic-pause" data-ic="pause"></span></button>
         <button class="ci" id="nNext" aria-label="เพลงถัดไป" data-ic="next"></button>
-        <button class="ci" id="nTimer" aria-label="ตั้งเวลาปิด"><span data-ic="timer"></span><small id="nTimerLbl"></small></button>
+        <button class="ci" id="nRep" aria-label="วนซ้ำเพลงนี้" data-ic="repeat"></button>
       </div>
       <div class="np-bot">
         <button class="dev" id="nDev"><span data-ic="speaker" id="nDevIc"></span><span id="nDevTx">ลำโพงเครื่อง</span></button>
         <span class="sp"></span>
+        <button class="ib" id="nTimer" aria-label="ตั้งเวลาปิด"><span data-ic="timer"></span><small id="nTimerLbl"></small></button>
         <button class="ib" id="nShare" aria-label="แชร์" data-ic="share"></button>
         <button class="ib" id="nQueue" aria-label="คิว" data-ic="queue"></button>
       </div>
@@ -574,7 +633,7 @@ body.playing .eqi u{animation-play-state:running}
       <button class="bg-ok" id="bgSave" aria-label="บันทึก" data-ic="check" disabled></button>
     </div>
     <div class="bg-body">
-      <p class="bg-desc"><b>อัปโหลดพื้นหลังเพลง</b>เฉพาะไฟล์ mp4 และ webm เท่านั้น</p>
+      <p class="bg-desc"><b>อัปโหลดพื้นหลังเพลง</b>เฉพาะไฟล์ mp4 และ webm เท่านั้น (ใช้ได้ทั้งหน้าหลัก หน้าโฟลเดอร์ และหน้าเล่นเพลง)</p>
       <button class="bg-pick" id="bgPick" type="button"><span data-ic="video"></span><span>เลือกไฟล์วิดีโอจากเครื่อง / แกลเลอรี่</span></button>
       <div class="bg-stage empty" id="bgStage">
         <span id="bgEmptyTx">ยังไม่ได้เลือกวิดีโอ<br>ตัวอย่างกรอบแนวตั้ง (9:16)</span>
@@ -642,6 +701,10 @@ var shufBag=[],shufStartKey=null;
 var view='folders',sortMode='recent',gridMode=false,listSrc=null,ov=[],ignorePop=0,histOK=true;
 var sleepAt=0,sleepEnd=false,sleepTick=0,loadTok=0,errN=0,pendingT=null,seeking=false,lastSave=0,lastSync=Date.now(),lpSave=0,sheetCb=null;
 var q=[],qBusy=0,rowsByKey={},bgs={},curBgUrl=null,curBgBlob=null,bgState=null,bgOnly=false,bgPrefLandscape=false,hudFadeTimer=0;
+/* วิดีโอพื้นหลังเปิด/ปิดพร้อมกันทั้งหน้าหลักและหน้าโฟลเดอร์ (ถ้าเคยปิดไว้หน้าใดหน้าหนึ่ง ให้ถือว่าปิดทั้งคู่) */
+var pageBgEnabled=pref('folderBg')!=='0'&&pref('homeBg')!=='0';
+var folderBgEnabled=pageBgEnabled;
+var homeBgEnabled=pageBgEnabled;
 var pickCoverFid=null;
 var AUD=/\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|weba)$/i,HAS_FS=typeof window.showDirectoryPicker==='function';
 
@@ -876,7 +939,7 @@ async function tagsFor(file){
       if(tagSz>buf.byteLength&&tagSz<=Math.min(file.size,25*1024*1024)){
         buf=await file.slice(0,tagSz).arrayBuffer();dv=new DataView(buf)}
       res=parseID3v2(dv,buf)}
-    else if(u8.length>=4&&u8[0]===0x66&&u8[1]===0x4C&&u8[2]===0x61&&u8[3]===0x43){
+    else if(u8.length>=4&&u8[0]===0x66&&u8[1]===0x4C&&u8[2]!==0x61&&u8[3]===0x43){
       res=parseFLAC(buf)}
     else if(u8.length>=4&&u8[0]===0x4F&&u8[1]===0x67&&u8[2]===0x67&&u8[3]===0x53){
       res=parseOGG(buf)}
@@ -957,6 +1020,7 @@ var IC={
   next:S('<path '+F+' d="M15.5 5H18v14h-2.5zM4 5v14l10.5-7z"/>'),
   shuffle:S('<path d="M3 7h3c4 0 5 10 9 10h6M3 17h3c1.5 0 2.5-1 3.5-2.5M15 7h6M18 4l3 3-3 3M18 14l3 3-3 3"/>'),
   repeat:S('<path d="M4 11V9a3 3 0 013-3h12M16 3l3 3-3 3M20 13v2a3 3 0 01-3 3H5M8 21l-3-3 3-3"/>'),
+  repeat1:S('<path d="M4 11V9a3 3 0 013-3h12M16 3l3 3-3 3M20 13v2a3 3 0 01-3 3H5M8 21l-3-3 3-3"/><path d="M11 10.5l1.5-1v5M11 14.5h3"/>'),
   timer:S('<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4.2l2.6 1.6M9.5 3h5M12 3v3"/>'),
   share:S('<circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="6" r="2.6"/><circle cx="18" cy="18" r="2.6"/><path d="M8.3 10.8l7.4-3.6M8.3 13.2l7.4 3.6"/>'),
   queue:S('<path d="M4 7h16M4 12h16M4 17h9"/>'),
@@ -968,6 +1032,7 @@ var IC={
   lib:S('<path d="M5 4v16M10 4v16M15 5l4 14"/>'),
   next1:S('<path d="M4 12h5M6.5 9.5L9 12l-2.5 2.5M12 6h8M12 12h8M12 18h8"/>'),
   video:S('<rect x="3" y="5" width="13" height="14" rx="2"/><path d="M16 10l5-3v10l-5-3z"/>'),
+  videoOff:S('<path d="M2 2l20 20"/><path d="M16 10l5-3v10l-5-3v-1"/><path d="M9.5 5H14a2 2 0 012 2v3.5M16 16.5V17a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h1"/>'),
   check:S('<path d="M5 13l4 4L19 7"/>'),
   rotate:S('<path d="M21 12a9 9 0 11-2.64-6.36"/><path d="M21 4v5h-5"/>'),
   eyeOpen:S('<path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>'),
@@ -1260,7 +1325,7 @@ async function removeOne(f){
     await dbo('fcovers','readwrite',function(s){return s.delete(f.id)});
   }
   if(f.kind==='blobs'){for(var i=0;i<f.tracks.length;i++){var id=f.tracks[i].id;await dbo('files','readwrite',function(s){return s.delete(id)})}}
-  if(cur&&cur.fid===f.id){au.pause();au.removeAttribute('src');cur=null;document.body.classList.remove('playing');ctx=null;resetShuffleCycle(null)}
+  if(cur&&cur.fid===f.id){au.pause();au.removeAttribute('src');cur=null;document.body.classList.remove('playing');ctx=null;resetShuffleCycle(null);applyAllBg()}
   folders=folders.filter(function(x){return x!==f});
   if(listSrc&&listSrc.type==='folder'&&listSrc.id===f.id)closeAllOv()}
 async function removeFolder(f){
@@ -1335,7 +1400,7 @@ function shufflePlayList(list,src){
   setShuffle(true,true);
   var t=list[Math.floor(Math.random()*list.length)];
   playFrom(list,t,src);
-  toast('สุ่มเล่นเพลงในรายการ');
+  toast('เปิดเล่นทั้งโฟลเดอร์ซ้ำแล้ว');
 }
 function togglePlay(){
   if(!cur){playDefault();return}
@@ -1382,24 +1447,68 @@ function nextTrack(d,auto){
   i=i<0?0:(i+1)%L.length;t=L[i];
   start(t)}
 function prevTrack(){if(!cur){playDefault();return}if(au.currentTime>3){au.currentTime=0;prog()}else nextTrack(-1)}
+
+/*
+  กติกาปุ่มฝั่งซ้าย (เล่นทั้งรายการ / เล่นทั้งโฟลเดอร์ซ้ำ) และฝั่งขวา (วนซ้ำเพลงนี้):
+  - ถ้าเปิดวนซ้ำเพลงนี้ (repeat === 1): ปุ่มฝั่งขวาเป็นสีเขียว และฝั่งซ้าย (#nShuf, #lShuf, #lShufPlay) รีเซ็ตเป็นสีขาวเสมอ
+  - ถ้าเปิดเล่นทั้งรายการ/โฟลเดอร์ซ้ำ (shuffleOn === true และ repeat === 0): ปุ่มฝั่งซ้ายเป็นสีเขียว (ไอคอนและจุดใต้ปุ่มเป็นสีเขียวทั้งหน้าเล่นเพลงและหน้าโฟลเดอร์) และฝั่งขวา (#nRep) รีเซ็ตเป็นสีขาวเสมอ
+*/
 function syncShuffleBtns(){
-  ['nShuf','lShuf'].forEach(function(id){
-    var el=$(id);
-    if(!el)return;
-    el.classList.toggle('on',!!shuffleOn);
-    el.style.color=shuffleOn?'var(--g)':'#fff';
-  });
+  var leftActive=!!shuffleOn&&(repeat!==1);
+  var nShuf=$('nShuf');
+  if(nShuf){
+    nShuf.classList.toggle('on',leftActive);
+    nShuf.style.color=leftActive?'var(--g)':'#fff';
+  }
+  var lShuf=$('lShuf');
+  if(lShuf){
+    lShuf.classList.toggle('on',leftActive);
+    lShuf.style.color=leftActive?'var(--g)':'#fff';
+  }
+  var spBtn=$('lShufPlay');
+  if(spBtn){
+    spBtn.classList.toggle('on',leftActive);
+    spBtn.style.color=leftActive?'var(--g)':'#fff';
+  }
 }
+
+function syncRepeatBtn(){
+  var el=$('nRep');
+  if(!el)return;
+  var rightActive=(repeat===1);
+  el.classList.toggle('on',rightActive);
+  el.style.color=rightActive?'var(--g)':'#fff';
+  el.innerHTML=rightActive?IC.repeat1:IC.repeat;
+  el.setAttribute('aria-label',rightActive?'เปิดวนซ้ำเพลงนี้':'ปิดวนซ้ำเพลงนี้');
+}
+
 function setShuffle(v,quiet){
-  shuffleOn=!!v;pref('shuf',shuffleOn?'1':'0');
+  shuffleOn=!!v;
+  if(shuffleOn&&repeat===1){
+    repeat=0;
+    au.loop=false;
+    pref('rep',0);
+  }
+  pref('shuf',shuffleOn?'1':'0');
+  syncRepeatBtn();
   syncShuffleBtns();
   if(shuffleOn&&ctx&&ctx.list){
     resetShuffleCycle(cur);
   }
-  if(!quiet)toast(shuffleOn?'เปิดโหมดสุ่มเพลง':'ปิดโหมดสุ่มเพลง')}
+  if(!quiet)toast(shuffleOn?'เปิดเล่นทั้งรายการซ้ำแล้ว':'ปิดเล่นทั้งรายการซ้ำแล้ว')}
+
 function setRepeat(m,quiet){
-  repeat=m;au.loop=(m===2&&!sleepEnd);pref('rep',m);
-  if(!quiet)toast(m===0?'ปิดเล่นซ้ำ':m===1?'เล่นซ้ำทั้งรายการ':'เล่นเพลงนี้ซ้ำ')}
+  repeat=m===1?1:0;
+  au.loop=(repeat===1&&!sleepEnd);
+  if(repeat===1&&shuffleOn){
+    shuffleOn=false;
+    pref('shuf','0');
+  }
+  pref('rep',repeat);
+  syncRepeatBtn();
+  syncShuffleBtns();
+  if(!quiet)toast(repeat===1?'เปิดวนซ้ำเพลงนี้แล้ว':'ปิดวนซ้ำเพลงนี้แล้ว')}
+
 function setMute(m,quiet){
   au.muted=m;pref('muted',m?'1':'0');
   var d=$('nDev');d.classList.toggle('off',m);$('nDevIc').innerHTML=m?IC.mute:IC.speaker;$('nDevTx').textContent=m?'ปิดเสียงอยู่ (เพลงยังเล่นต่อ)':'ลำโพงเครื่อง';
@@ -1425,18 +1534,22 @@ function prog(){
   if(!seeking){$('nBox').style.setProperty('--pn',p.toFixed(4));$('nSeek').value=p*1000}
   $('nEl').textContent=fmt(au.currentTime)}
 function msState(p){try{if('mediaSession' in navigator)navigator.mediaSession.playbackState=p}catch(e){}}
-function showStopped(){document.body.classList.remove('playing');msState('paused');refreshFab();syncBgVideo()}
-au.onplay=function(){document.body.classList.add('playing');msState('playing');refreshFab();syncBgVideo()};
+function showStopped(){document.body.classList.remove('playing');msState('paused');refreshFab();syncAllBgVideos()}
+au.onplay=function(){document.body.classList.add('playing');msState('playing');refreshFab();syncAllBgVideos()};
 au.onpause=function(){if(au.ended)return;showStopped()};
 au.onplaying=function(){errN=0};
-au.onseeked=function(){bgSeekAt=0;syncBgVideo()};
+au.onseeked=function(){bgSeekAt=0;fBgSeekAt=0;hBgSeekAt=0;syncAllBgVideos()};
 au.onloadedmetadata=function(){if(cur&&!cur.dur&&isFinite(au.duration)){cur.dur=au.duration;saveMeta(cur,curFile)}$('nDur').textContent=fmt(au.duration);prog()};
 au.ontimeupdate=function(){
   prog();var n=Date.now();
-  if(!seeking&&!$('nBg').hidden&&bgVisible()&&isFinite(au.currentTime))seekBgVideo(au.currentTime,true);
+  if(!seeking&&isFinite(au.currentTime)){
+    if(!$('nBg').hidden&&bgVisible())seekBgVideo(au.currentTime,true);
+    if(!$('fBg').hidden&&fBgVisible())seekFolderBgVideo(au.currentTime,true);
+    if(!$('hBg').hidden&&hBgVisible())seekHomeBgVideo(au.currentTime,true);
+  }
   if(cur&&n-lastSave>2000){lastSave=n;pref('last',JSON.stringify({key:cur.key,t:au.currentTime,src:ctx&&ctx.src}))}};
 au.onended=function(){
-  if(sleepEnd){sleepEnd=false;au.loop=(repeat===2);updateSleepUI();showStopped();toast('หมดเวลาตั้งปิดแล้ว หยุดเล่นเพลง');return}
+  if(sleepEnd){sleepEnd=false;au.loop=(repeat===1);updateSleepUI();showStopped();toast('หมดเวลาตั้งปิดแล้ว หยุดเล่นเพลง');return}
   nextTrack(1,true)};
 au.onerror=function(){
   if(!au.getAttribute('src'))return;
@@ -1470,16 +1583,33 @@ function isPhysicalLandscape(){
   return window.innerWidth>window.innerHeight;
 }
 function refreshBgLayout(){
-  if(cur&&bgs[cur.key]&&!$('nBg').hidden){
-    var bgEl=$('nBg');
-    var forceRot=document.body.classList.contains('force-landscape');
-    var w=forceRot?window.innerHeight:(bgEl.clientWidth||window.innerWidth);
-    var h=forceRot?window.innerWidth:(bgEl.clientHeight||window.innerHeight);
-    layoutBgVideo($('nBgVid'),w,h,bgs[cur.key]);
+  if(cur&&bgs[cur.key]){
+    var rec=bgs[cur.key];
+    if(!$('nBg').hidden){
+      var bgEl=$('nBg');
+      var forceRot=document.body.classList.contains('force-landscape');
+      var w=forceRot?window.innerHeight:(bgEl.clientWidth||window.innerWidth);
+      var h=forceRot?window.innerWidth:(bgEl.clientHeight||window.innerHeight);
+      layoutBgVideo($('nBgVid'),w,h,rec);
+    }
+    if(!$('fBg').hidden){
+      var fEl=$('fBg');
+      var fw=fEl.clientWidth||window.innerWidth;
+      var fh=fEl.clientHeight||window.innerHeight;
+      layoutBgVideo($('fBgVid'),fw,fh,rec);
+    }
+    if(!$('hBg').hidden){
+      var hEl=$('hBg');
+      var hw=hEl.clientWidth||window.innerWidth;
+      var hh=hEl.clientHeight||window.innerHeight;
+      layoutBgVideo($('hBgVid'),hw,hh,rec);
+    }
   }
 }
-var bgSeekAt=0;
+var bgSeekAt=0,fBgSeekAt=0,hBgSeekAt=0;
 function bgVisible(){return !document.hidden&&ov.indexOf('now')>=0&&!$('sNow').hidden}
+function fBgVisible(){return !document.hidden&&folderBgEnabled&&!$('sList').hidden&&!!listSrc&&listSrc.type==='folder'&&cur&&listSrc.id===cur.fid&&ov.indexOf('now')<0&&!$('fBg').hidden}
+function hBgVisible(){return !document.hidden&&homeBgEnabled&&!$('sLib').hidden&&!!cur&&!!bgs[cur.key]&&ov.indexOf('now')<0&&ov.indexOf('bg')<0&&!$('hBg').hidden}
 function bgDrift(v,sec){
   var d=v.duration;if(!(d>0))return 0;
   var x=Math.abs(v.currentTime-calcBgTargetTime(sec,d));
@@ -1491,12 +1621,43 @@ function seekBgVideo(sec,soft){
     if(v.seeking||Date.now()-bgSeekAt<1500||bgDrift(v,sec)<0.4)return}
   bgSeekAt=Date.now();
   try{v.currentTime=calcBgTargetTime(sec,v.duration)}catch(e){}}
+function seekFolderBgVideo(sec,soft){
+  var v=$('fBgVid');if(!v||$('fBg').hidden||!v.src)return;
+  if(!isFinite(sec)||sec<0||v.readyState<1)return;
+  if(soft){
+    if(v.seeking||Date.now()-fBgSeekAt<1500||bgDrift(v,sec)<0.4)return}
+  fBgSeekAt=Date.now();
+  try{v.currentTime=calcBgTargetTime(sec,v.duration)}catch(e){}}
+function seekHomeBgVideo(sec,soft){
+  var v=$('hBgVid');if(!v||$('hBg').hidden||!v.src)return;
+  if(!isFinite(sec)||sec<0||v.readyState<1)return;
+  if(soft){
+    if(v.seeking||Date.now()-hBgSeekAt<1500||bgDrift(v,sec)<0.4)return}
+  hBgSeekAt=Date.now();
+  try{v.currentTime=calcBgTargetTime(sec,v.duration)}catch(e){}}
 function syncBgVideo(){
   var v=$('nBgVid');if(!v||$('nBg').hidden)return;
   var vis=bgVisible()&&ov.indexOf('bg')<0;
   if(vis&&isFinite(au.currentTime))seekBgVideo(au.currentTime,true);
   if(vis&&!au.paused&&!au.ended){if(v.paused)v.play().catch(function(){})}
   else if(!v.paused)v.pause()}
+function syncFolderBgVideo(){
+  var v=$('fBgVid');if(!v||$('fBg').hidden)return;
+  var vis=fBgVisible()&&ov.indexOf('bg')<0;
+  if(vis&&isFinite(au.currentTime))seekFolderBgVideo(au.currentTime,true);
+  if(vis&&!au.paused&&!au.ended){if(v.paused)v.play().catch(function(){})}
+  else if(!v.paused)v.pause()}
+function syncHomeBgVideo(){
+  var v=$('hBgVid');if(!v||$('hBg').hidden)return;
+  var vis=hBgVisible();
+  if(vis&&isFinite(au.currentTime))seekHomeBgVideo(au.currentTime,true);
+  if(vis&&!au.paused&&!au.ended){if(v.paused)v.play().catch(function(){})}
+  else if(!v.paused)v.pause()}
+function syncAllBgVideos(){
+  syncBgVideo();
+  syncFolderBgVideo();
+  syncHomeBgVideo();
+}
 function layoutBgVideo(vid,boxW,boxH,st){
   if(!vid.videoWidth||!vid.videoHeight||!boxW||!boxH)return;
   var vw=vid.videoWidth,vh=vid.videoHeight;
@@ -1507,23 +1668,135 @@ function layoutBgVideo(vid,boxW,boxH,st){
   var ox=(st.nx||0)*maxX,oy=(st.ny||0)*maxY;
   vid.style.width=rw+'px';vid.style.height=rh+'px';
   vid.style.left=((boxW-rw)/2+ox)+'px';vid.style.top=((boxH-rh)/2+oy)+'px'}
+
+function ensureSharedBgUrl(rec){
+  if(!curBgUrl||curBgBlob!==rec.blob){
+    if(curBgUrl)URL.revokeObjectURL(curBgUrl);
+    curBgUrl=URL.createObjectURL(rec.blob);
+    curBgBlob=rec.blob;
+  }
+  return curBgUrl;
+}
+
+/* วิดีโอพื้นหลังหน้าหลัก */
+function applyHomeBg(){
+  var hEl=$('hBg'),hv=$('hBgVid'),sLib=$('sLib');
+  var hasTrackBg=!!(cur&&bgs[cur.key]);
+  var showHomeBg=hasTrackBg&&homeBgEnabled&&!sLib.hidden;
+  if(!showHomeBg){
+    hEl.hidden=true;
+    sLib.classList.remove('has-home-bg');
+    hv.pause();
+    if(hv.getAttribute('src')){hv.removeAttribute('src');try{hv.load()}catch(e){}}
+    if(!hasTrackBg&&$('nBg').hidden&&$('fBg').hidden&&curBgUrl){URL.revokeObjectURL(curBgUrl);curBgUrl=null;curBgBlob=null}
+    return;
+  }
+  var rec=bgs[cur.key];
+  var u=ensureSharedBgUrl(rec);
+  hEl.hidden=false;
+  sLib.classList.add('has-home-bg');
+  hEl.classList.toggle('blur',!!rec.blur);
+  if(hv.src!==u){
+    hv.onloadedmetadata=function(){
+      refreshBgLayout();
+      hBgSeekAt=0;
+      if(isFinite(au.currentTime))seekHomeBgVideo(au.currentTime);
+      syncHomeBgVideo();
+    };
+    hv.src=u;
+  }else if(hv.readyState>=1){
+    refreshBgLayout();
+    syncHomeBgVideo();
+  }
+}
+
+/* วิดีโอพื้นหลังหน้าโฟลเดอร์ */
+function applyFolderBg(){
+  var fEl=$('fBg'),fv=$('fBgVid'),sList=$('sList');
+  var hasTrackBg=!!(cur&&bgs[cur.key]);
+  var inCurrentSongFolder=!!(listSrc&&listSrc.type==='folder'&&cur&&listSrc.id===cur.fid&&!sList.hidden);
+  var showFolderBg=hasTrackBg&&folderBgEnabled&&inCurrentSongFolder;
+  if(!showFolderBg){
+    fEl.hidden=true;
+    sList.classList.remove('has-folder-bg');
+    fv.pause();
+    if(fv.getAttribute('src')){fv.removeAttribute('src');try{fv.load()}catch(e){}}
+    if(!hasTrackBg&&$('nBg').hidden&&$('hBg').hidden&&curBgUrl){URL.revokeObjectURL(curBgUrl);curBgUrl=null;curBgBlob=null}
+    syncFolderBgToggleBtn();
+    return;
+  }
+  var rec=bgs[cur.key];
+  var u=ensureSharedBgUrl(rec);
+  fEl.hidden=false;
+  sList.classList.add('has-folder-bg');
+  fEl.classList.toggle('blur',!!rec.blur);
+  if(fv.src!==u){
+    fv.onloadedmetadata=function(){
+      refreshBgLayout();
+      fBgSeekAt=0;
+      if(isFinite(au.currentTime))seekFolderBgVideo(au.currentTime);
+      syncFolderBgVideo();
+    };
+    fv.src=u;
+  }else if(fv.readyState>=1){
+    refreshBgLayout();
+    syncFolderBgVideo();
+  }
+  syncFolderBgToggleBtn();
+}
+
 function applyNowBg(){
   var t=cur,bgEl=$('nBg'),v=$('nBgVid'),np=$('sNow'),eyeTop=$('nEyeTop');
   if(!t||!bgs[t.key]){
     bgEl.hidden=true;np.classList.remove('has-bg');eyeTop.hidden=true;v.pause();if(v.getAttribute('src')){v.removeAttribute('src');try{v.load()}catch(e){}}
-    if(curBgUrl){URL.revokeObjectURL(curBgUrl);curBgUrl=null;curBgBlob=null}
+    if($('fBg').hidden&&$('hBg').hidden&&curBgUrl){URL.revokeObjectURL(curBgUrl);curBgUrl=null;curBgBlob=null}
     if(bgOnly||bgPrefLandscape){bgOnly=false;bgPrefLandscape=false;syncBgOnlyUI()}
     return}
   var rec=bgs[t.key];
   np.classList.add('has-bg');bgEl.hidden=false;eyeTop.hidden=false;
   bgEl.classList.toggle('blur',!!rec.blur);
-  var u=curBgUrl;
-  if(!curBgUrl||curBgBlob!==rec.blob){if(curBgUrl)URL.revokeObjectURL(curBgUrl);u=URL.createObjectURL(rec.blob);curBgUrl=u;curBgBlob=rec.blob}
+  var u=ensureSharedBgUrl(rec);
   if(v.src!==u){
     v.onloadedmetadata=function(){refreshBgLayout();bgSeekAt=0;if(isFinite(au.currentTime))seekBgVideo(au.currentTime);syncBgVideo()};
     v.onerror=function(){if(v.getAttribute('src')){v.pause();toast('เล่นวิดีโอพื้นหลังไม่ได้ ลองใช้ไฟล์ mp4 (H.264) แทน')}};
     v.src=u}
   else if(v.readyState>=1){refreshBgLayout();syncBgVideo()}}
+
+function applyAllBg(){
+  applyNowBg();
+  applyFolderBg();
+  applyHomeBg();
+}
+
+function syncFolderBgToggleBtn(){
+  var btn=$('lBgOutBtn');
+  if(!btn)return;
+  var hasTrackBg=!!(cur&&bgs[cur.key]);
+  var inCurrentSongFolder=!!(listSrc&&listSrc.type==='folder'&&cur&&listSrc.id===cur.fid);
+  if(!hasTrackBg||!inCurrentSongFolder){
+    btn.hidden=true;
+    return;
+  }
+  btn.hidden=false;
+  btn.classList.toggle('on',folderBgEnabled);
+  $('lBgOutIc').innerHTML=folderBgEnabled?IC.video:IC.videoOff;
+  $('lBgOutTx').textContent=folderBgEnabled?'ปิดวิดีโอพื้นหลัง':'เปิดวิดีโอพื้นหลัง';
+}
+
+/* เปิด/ปิดวิดีโอพื้นหลังพร้อมกันทั้งหน้าโฟลเดอร์และหน้าหลัก */
+function setPageBgEnabled(v){
+  v=!!v;
+  folderBgEnabled=v;
+  homeBgEnabled=v;
+  pref('folderBg',v?'1':'0');
+  pref('homeBg',v?'1':'0');
+  applyFolderBg();
+  applyHomeBg();
+  toast(v?'เปิดวิดีโอพื้นหลังหน้าโฟลเดอร์และหน้าหลักแล้ว':'ปิดวิดีโอพื้นหลังหน้าโฟลเดอร์และหน้าหลักแล้ว');
+}
+function setFolderBgEnabled(v){setPageBgEnabled(v)}
+function setHomeBgEnabled(v){setPageBgEnabled(v)}
+
 var rszRaf=0;
 window.addEventListener('resize',function(){
   if(rszRaf)return;
@@ -1551,7 +1824,7 @@ function openBgEditor(){
   };
   $('bgModal').hidden=false;
   if(ov.indexOf('bg')<0)pushOv('bg');
-  syncBgVideo();
+  syncAllBgVideos();
   renderBgEditor()}
 function closeBgEditor(fromPop){
   if($('bgModal').hidden)return;
@@ -1560,7 +1833,7 @@ function closeBgEditor(fromPop){
   bgState=null;$('bgModal').hidden=true;
   var idx=ov.indexOf('bg');
   if(idx>=0){ov.splice(idx,1);if(!fromPop&&histOK){ignorePop++;try{history.back()}catch(e){ignorePop--}}}
-  syncBgVideo()}
+  syncAllBgVideos()}
 function updateBgSyncSummary(){
   if(!bgState)return;
   var pv=$('bgPrevVid');
@@ -1622,7 +1895,7 @@ function handleBgFile(file){
 /* ---------- sleep timer ---------- */
 function setSleep(mins,end){
   clearInterval(sleepTick);sleepAt=mins?Date.now()+mins*60000:0;sleepEnd=!!end;
-  au.loop=(repeat===2&&!sleepEnd);
+  au.loop=(repeat===1&&!sleepEnd);
   if(sleepAt)sleepTick=setInterval(function(){if(sleepAt&&Date.now()>=sleepAt){sleepAt=0;clearInterval(sleepTick);au.pause();toast('หมดเวลาตั้งปิดแล้ว หยุดเล่นเพลง')}updateSleepUI()},1000);
   updateSleepUI();
   toast(mins?'จะหยุดเล่นใน '+mins+' นาที':end?'จะหยุดเมื่อจบเพลงนี้':'ยกเลิกการตั้งเวลาปิดแล้ว')}
@@ -1676,6 +1949,7 @@ function renderLib(){
   $('bGrid').innerHTML=gridMode?IC.list:IC.grid;
   $('sortLbl').textContent=sortMode==='recent'?'ล่าสุด':'ชื่อ A–Z';
   Array.prototype.forEach.call($('chips').children,function(c){c.classList.toggle('on',c.dataset.v===view)});
+  applyHomeBg();
   var items=[];
   if(view==='folders'){
     if(!folders.filter(function(f){return !f.split}).length&&!Object.keys(likes).length){box.className='libscroll';box.innerHTML='<div class="empty"><div class="big">'+IC.folder+'</div><b>เพิ่มเพลงของคุณ</b>กดปุ่ม + เพื่อดึงโฟลเดอร์เพลงที่อยู่ในเครื่องมาไว้ในเว็บ<br><button class="gbtn2" id="emptyAdd">เพิ่มโฟลเดอร์</button></div>';$('emptyAdd').onclick=addFolder;return}
@@ -1714,6 +1988,7 @@ function renderList(){
   big.style.background='';big.style.backgroundImage='';
   if(s.type==='liked')thumbLiked(big);else if(s.type==='folder'){var f=folderById(s.id);if(f)thumbFolder(big,f)}else thumbArtist(big,s.name);
   syncShuffleBtns();
+  applyFolderBg();
   var box=$('lTracks'),sc=$('lBody').scrollTop;box.innerHTML='';
   if(!L.length){box.innerHTML='<div class="empty">'+(s.type==='liked'?'ยังไม่มีเพลงที่ถูกใจ<br>กดไอคอนวงกลมข้างชื่อเพลงในหน้าเล่นเพลงเพื่อเพิ่ม':(s.type==='folder'&&folderById(s.id)&&folderById(s.id).ok===false?'ต้องอนุญาตให้เข้าถึงโฟลเดอร์นี้ก่อน<br>แตะที่ไหนก็ได้ แล้วกดอนุญาต':'ยังไม่พบเพลงในรายการนี้'))+'</div>'}
   var fr=document.createDocumentFragment();L.forEach(function(t){fr.appendChild(mkTrackRow(t,L,s))});box.appendChild(fr);
@@ -1725,7 +2000,7 @@ function refreshFab(){
 $('lBody').addEventListener('scroll',function(){$('lh').classList.toggle('solid',this.scrollTop>150)});
 function openList(src){
   listSrc=src;renderList();prioritize(srcTracks(src));$('lBody').scrollTop=0;$('lh').classList.remove('solid');
-  $('sList').hidden=false;if(ov.indexOf('list')<0)pushOv('list')}
+  $('sList').hidden=false;applyFolderBg();if(ov.indexOf('list')<0)pushOv('list')}
 $('lFab').onclick=function(){
   var L=srcTracks(listSrc);if(!L.length)return;
   if(sameSrc(ctx&&ctx.src,listSrc)&&cur){togglePlay();return}
@@ -1734,6 +2009,9 @@ $('lShuf').onclick=function(){setShuffle(!shuffleOn)};
 $('lShufPlay').onclick=function(){
   var L=srcTracks(listSrc);if(!L.length)return;
   shufflePlayList(L,listSrc);
+};
+$('lBgOutBtn').onclick=function(){
+  setPageBgEnabled(!folderBgEnabled);
 };
 
 /* ---------- search ---------- */
@@ -1755,12 +2033,20 @@ function showTab(n){
   $('sLib').hidden=s;$('sSearch').hidden=!s;
   $('tLib').classList.toggle('on',!s);$('tSearch').classList.toggle('on',s);
   closeAllOv();
-  if(s){renderSearch();setTimeout(function(){$('sq').focus()},60)}else renderLib()}
+  if(s){renderSearch();setTimeout(function(){$('sq').focus()},60)}else renderLib();
+  applyAllBg();}
 
 /* ---------- mini player + now playing ---------- */
 function renderMini(){
-  var m=$('mini');if(!cur){m.hidden=true;return}
-  m.hidden=false;thumbTrack($('mThumb'),cur);
+  var m=$('mini');
+  if(!cur){
+    m.hidden=true;
+    document.body.classList.remove('has-mini');
+    return;
+  }
+  m.hidden=false;
+  document.body.classList.add('has-mini');
+  thumbTrack($('mThumb'),cur);
   $('mTitle').innerHTML=esc(disp(cur))+(cur.artist?' <span>• '+esc(cur.artist)+'</span>':'');
   syncLikeBtns();
   $('mini').style.setProperty('--p','0%')}
@@ -1772,17 +2058,22 @@ function renderNow(){
   $('nDur').textContent=t.dur?fmt(t.dur):'0:00';
   var s=ctx&&ctx.src;$('nKind').textContent=s?srcKind(s)==='เพลย์ลิสต์'?'เพลย์ลิสต์':srcKind(s):'โฟลเดอร์';$('nFrom').textContent=s?srcName(s):(folderById(t.fid)||{name:''}).name;
   syncLikeBtns();
-  syncShuffleBtns();updateSleepUI();prog();applyNowBg();syncBgOnlyUI()}
+  syncShuffleBtns();
+  syncRepeatBtn();
+  updateSleepUI();prog();applyAllBg();syncBgOnlyUI()}
 function curChanged(){
   renderMini();
   if(ov.indexOf('now')>=0)renderNow();
+  else applyAllBg();
+  syncFolderBgToggleBtn();
   media(cur);
   Array.prototype.forEach.call(document.querySelectorAll('.trow.cur'),function(r){r.classList.remove('cur')});
   var r=rowsByKey[cur.key];if(r)r.classList.add('cur');
   refreshFab()}
 function openNow(){
   if(!cur){playDefault();return}
-  renderNow();$('sNow').hidden=false;$('sNow').scrollTop=0;if(ov.indexOf('now')<0)pushOv('now');setTimeout(applyNowBg,0)}
+  renderNow();$('sNow').hidden=false;$('sNow').scrollTop=0;if(ov.indexOf('now')<0)pushOv('now');
+  setTimeout(function(){applyAllBg()},0)}
 
 /* ---------- sheets ---------- */
 function closeSheet(){$('sheetBg').hidden=true;if(sheetCb){var f=sheetCb;sheetCb=null;f()}}
@@ -1847,6 +2138,13 @@ function queueSheet(){
   if(!rest.length){var e=document.createElement('div');e.className='empty';e.style.padding='18px';e.textContent='ไม่มีเพลงถัดไป';sh.appendChild(e)}
   rest.slice(0,60).forEach(function(t){row(t,function(){start(t)})});
   $('sheetBg').hidden=false}
+
+function repeatSheet(){
+  openSheet(null,[
+    {icon:'repeat',label:'ปิดวนซ้ำเพลงนี้',sub:'เล่นเพลงตามปกติ',on:repeat===0,go:function(){setRepeat(0)}},
+    {icon:'repeat1',label:'เปิดวนซ้ำเพลงนี้',sub:'เล่นวนเฉพาะเพลงนี้ซ้ำไปเรื่อยๆ และรีเซ็ตปุ่มเล่นทั้งรายการเป็นสีขาว',on:repeat===1,go:function(){setRepeat(1)}}
+  ],'วนซ้ำเพลงนี้')}
+
 function nowMenu(){
   var t=cur;if(!t)return;
   var bgRec=bgs[t.key];
@@ -1855,10 +2153,10 @@ function nowMenu(){
     :'เพิ่มวิดีโอ mp4 / webm เล่นตามเพลง';
   openSheet({thumb:function(el){thumbTrack(el,t)},title:disp(t),sub:t.artist||''},[
     {icon:'heart',label:likes[t.key]?'นำออกจากเพลงที่ถูกใจ':'เพิ่มในเพลงที่ถูกใจ',on:!!likes[t.key],go:function(){toggleLike(t)}},
-    {icon:'shuffle',label:'สุ่มเล่นเพลงใหม่ทันที',sub:'สุ่มเลือกเพลงอื่นในรายการแล้วเล่นเลย',go:function(){if(ctx&&ctx.list&&ctx.list.length){shufflePlayList(ctx.list,ctx.src)}else playDefault()}},
-    {icon:'repeat',label:'เล่นซ้ำ: '+(repeat===0?'ปิด':repeat===1?'ทั้งรายการ':'เพลงนี้'),sub:'แตะเพื่อสลับ ปิด → ทั้งรายการ → เพลงนี้',on:repeat>0,go:function(){setRepeat((repeat+1)%3)}},
-    {icon:au.muted?'speaker':'mute',label:au.muted?'เปิดเสียง':'ปิดเสียง (เพลงยังเล่นต่อ)',go:function(){setMute(!au.muted)}},
+    {icon:'repeat1',label:'วนซ้ำเพลงนี้',sub:repeat===1?'เปิดวนซ้ำเพลงนี้':'ปิดวนซ้ำเพลงนี้',on:repeat===1,go:function(){repeatSheet()}},
     {icon:'video',label:'อัปโหลดพื้นหลังเพลง',sub:bgSub,on:!!bgRec,go:function(){openBgEditor()}},
+    {icon:'video',label:homeBgEnabled?'ปิดวิดีโอพื้นหลังหน้าหลักและหน้าโฟลเดอร์':'เปิดวิดีโอพื้นหลังหน้าหลักและหน้าโฟลเดอร์',sub:'แสดงวิดีโอพื้นหลังของเพลงปัจจุบันบนหน้าหลักและหน้าโฟลเดอร์',on:homeBgEnabled,go:function(){setPageBgEnabled(!homeBgEnabled)}},
+    {icon:au.muted?'speaker':'mute',label:au.muted?'เปิดเสียง':'ปิดเสียง (เพลงยังเล่นต่อ)',go:function(){setMute(!au.muted)}},
     {icon:toastOn?'eyeClosed':'eyeOpen',label:toastOn?'ซ่อนข้อความแจ้งเตือน':'แสดงข้อความแจ้งเตือน',sub:toastOn?'ลบกล่องข้อความสีขาวที่เด้งขึ้นกลางจอทั้งหมด':'ตอนนี้ปิดอยู่ แตะเพื่อเปิดกลับมา',on:!toastOn,go:function(){setToastOn(!toastOn)}},
     {icon:'info',label:'ข้อมูลเพลง',go:function(){trackInfo(t)}},
     {icon:'folder',label:'ไปที่โฟลเดอร์',go:function(){closeNow();setTimeout(function(){openList({type:'folder',id:t.fid})},120)}}])}
@@ -1872,8 +2170,18 @@ function timerSheet(){
 /* ---------- overlays + back button ---------- */
 function pushOv(n){ov.push(n);try{history.pushState({n:n},'')}catch(e){histOK=false}}
 function hideOv(n){
-  if(n==='list'){$('sList').hidden=true;listSrc=null}
-  else if(n==='now'){if(bgOnly||bgPrefLandscape){bgOnly=false;bgPrefLandscape=false;syncBgOnlyUI()}$('sNow').hidden=true;var v=$('nBgVid');if(v)v.pause();syncBgVideo()}
+  if(n==='list'){
+    $('sList').hidden=true;
+    listSrc=null;
+    applyAllBg();
+  }
+  else if(n==='now'){
+    if(bgOnly||bgPrefLandscape){bgOnly=false;bgPrefLandscape=false;syncBgOnlyUI()}
+    $('sNow').hidden=true;
+    var v=$('nBgVid');if(v)v.pause();
+    syncAllBgVideos();
+    applyAllBg();
+  }
   else if(n==='bg')closeBgEditor(true)}
 function closeTop(fromPop){
   var n=ov.pop();if(!n)return;hideOv(n);
@@ -1894,7 +2202,8 @@ function renderAll(){
   if(!$('sLib').hidden)renderLib();
   if(!$('sSearch').hidden)renderSearch();
   if(listSrc)renderList();
-  renderMini();if(ov.indexOf('now')>=0)renderNow()}
+  renderMini();if(ov.indexOf('now')>=0)renderNow();
+  applyAllBg();}
 
 /* ---------- wiring ---------- */
 fillIcons();
@@ -1941,6 +2250,7 @@ function retryMissing(){
   scanTotal=n;scanReport=true;toast('กำลังโหลดข้อมูล '+n+' เพลง…',true);enqueueAll()}
 $('bMore').onclick=function(){
   openSheet(null,[
+    {icon:'video',label:homeBgEnabled?'ปิดวิดีโอพื้นหลังหน้าหลักและหน้าโฟลเดอร์':'เปิดวิดีโอพื้นหลังหน้าหลักและหน้าโฟลเดอร์',sub:'แสดงวิดีโอพื้นหลังของเพลงที่กำลังเล่นบนหน้าหลักและหน้าโฟลเดอร์',on:homeBgEnabled,go:function(){setPageBgEnabled(!homeBgEnabled)}},
     {icon:'refresh',label:'รีเซ็ตเพลง (สแกนใหม่ทั้งหมด)',sub:'ล้างชื่อ ศิลปิน และปกที่จำไว้ แล้วอ่านใหม่ ไม่ลบโฟลเดอร์ ไลค์ หรือพื้นหลัง',go:resetScan},
     {icon:'info',label:'โหลดเฉพาะข้อมูลที่ขาด',sub:'เติมชื่อ ศิลปิน ปก เฉพาะเพลงที่ยังไม่ขึ้น',go:retryMissing}],'จัดการคลังเพลง')};
 
@@ -2039,14 +2349,16 @@ $('bgSave').onclick=async function(){
   if(saved===null&&db){toast('บันทึกไม่สำเร็จ พื้นที่เก็บของเต็มหรือไฟล์ใหญ่เกินไป');return}
   bgs[rec.key]=rec;
   closeBgEditor(false);
-  applyNowBg();
+  applyAllBg();
+  syncFolderBgToggleBtn();
   toast(saved===null?'ใช้ได้เฉพาะรอบนี้ เบราว์เซอร์ไม่รองรับการบันทึกถาวร':rec.syncOn?'บันทึกพื้นหลังและตั้งซิงก์จังหวะแล้ว':'บันทึกพื้นหลังเพลงแล้ว')};
 $('bgRemove').onclick=async function(){
   if(!cur)return;
   delete bgs[cur.key];
   await dbo('bgs','readwrite',function(s){return s.delete(cur.key)});
   closeBgEditor(false);
-  applyNowBg();
+  applyAllBg();
+  syncFolderBgToggleBtn();
   toast('ลบพื้นหลังเพลงแล้ว')};
 (function(){
   var st=$('bgStage'),pv=$('bgPrevVid'),drag=null;
@@ -2171,10 +2483,11 @@ $('nShare').onclick=function(){if(cur)shareTrack(cur)};
 $('nLike').onclick=function(){toggleLike(cur)};
 $('nPP').onclick=togglePlay;$('nPrev').onclick=prevTrack;$('nNext').onclick=function(){nextTrack(1)};
 $('nShuf').onclick=function(){setShuffle(!shuffleOn)};
+$('nRep').onclick=function(){setRepeat(repeat===1?0:1)};
 $('nDev').onclick=function(){setMute(!au.muted)};
-$('nSeek').oninput=function(){seeking=true;var p=this.value/1000;$('nBox').style.setProperty('--pn',p.toFixed(4));if(isFinite(au.duration)&&cur){var t=au.duration*p;au.currentTime=t;$('nEl').textContent=fmt(t);seekBgVideo(t)}};
-$('nSeek').onchange=function(){seeking=false;if(isFinite(au.currentTime))seekBgVideo(au.currentTime);syncBgVideo()};
-document.addEventListener('visibilitychange',function(){syncBgVideo();if(!document.hidden&&Date.now()-lastSync>15000)resync()});
+$('nSeek').oninput=function(){seeking=true;var p=this.value/1000;$('nBox').style.setProperty('--pn',p.toFixed(4));if(isFinite(au.duration)&&cur){var t=au.duration*p;au.currentTime=t;$('nEl').textContent=fmt(t);seekBgVideo(t);seekFolderBgVideo(t);seekHomeBgVideo(t)}};
+$('nSeek').onchange=function(){seeking=false;if(isFinite(au.currentTime)){seekBgVideo(au.currentTime);seekFolderBgVideo(au.currentTime);seekHomeBgVideo(au.currentTime)}syncAllBgVideos()};
+document.addEventListener('visibilitychange',function(){syncAllBgVideos();if(!document.hidden&&Date.now()-lastSync>15000)resync()});
 window.addEventListener('focus',function(){if(Date.now()-lastSync>15000)resync()});
 var asked=false;
 document.addEventListener('click',function(){
@@ -2202,7 +2515,10 @@ document.addEventListener('click',function(){
       f.tracks=r.list.map(function(o){var t={key:'d'+f.id+':'+o.path,fid:f.id,name:o.name,path:o.path,handle:null,src:'dir'},c=metaCache[t.key];if(c)applyMeta(t,c);return t})});
     folders.forEach(sortTracks)}
   (await kvGet('likes',[])).forEach(function(k){likes[k]=1});lp=await kvGet('lp',{});
-  setShuffle(pref('shuf')==='1',true);setRepeat(+pref('rep')||0,true);setMute(pref('muted')==='1',true);
+  var savedRep=+pref('rep')||0;
+  setRepeat(savedRep===1?1:0,true);
+  setShuffle(pref('shuf')==='1'&&(savedRep!==1),true);
+  setMute(pref('muted')==='1',true);
   renderLib();
   await Promise.all(rootDirs().map(function(f){return syncRoot(f,false)}));
   renderAll();enqueueAll();
