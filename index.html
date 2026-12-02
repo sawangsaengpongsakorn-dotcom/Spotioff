@@ -36,11 +36,16 @@ body.force-landscape .app{
 .home-bg video,.folder-bg video{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;transform-origin:center center;transition:filter .25s}
 .home-bg.blur video,.folder-bg.blur video{filter:blur(16px) brightness(.72);transform:scale(1.12)}
 .home-bg::after,.folder-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.42) 0%,rgba(0,0,0,.28) 42%,rgba(0,0,0,.82) 84%,#121212 100%)}
+/* ซ่อนวิดีโอพื้นหลัง = ทำให้จางหาย แต่วิดีโอยังโหลดและเล่นต่อเบื้องหลัง (ไม่ปิด ไม่โหลดใหม่) จึงแสดงกลับมาได้ทันทีไม่กระตุก */
+.home-bg,.folder-bg{transition:opacity .25s}
+.home-bg.bg-hide,.folder-bg.bg-hide{opacity:0}
 
 .scr{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg);padding-top:env(safe-area-inset-top,0px);z-index:1;transition:background .25s}
 #sLib.has-home-bg{background:rgba(18,18,18,.32)}
 #sLib.has-home-bg .lib-top,#sLib.has-home-bg .chips,#sLib.has-home-bg .libscroll{position:relative;z-index:2}
 #sLib.has-home-bg .lib-top{background:linear-gradient(180deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,0) 100%)}
+#sSearch.has-home-bg{background:rgba(18,18,18,.32)}
+#sSearch.has-home-bg .sbar,#sSearch.has-home-bg .libscroll{position:relative;z-index:2}
 
 #sList{z-index:3;background:linear-gradient(180deg,hsl(var(--lh) 42% 30%) 0,#121212 380px)}
 #sList.has-folder-bg{background:#000}
@@ -707,9 +712,11 @@ body.playing .eqi u{animation-play-state:running}
 <body>
 <div class="app" id="app">
 
+  <!-- เลเยอร์วิดีโอพื้นหลังกลาง ใช้ร่วมกันทุกหน้าหลัก (คลังเพลง + ค้นหา) วางไว้นอกหน้าเพื่อให้เล่นต่อเนื่องเวลาสลับหน้า -->
+  <div class="home-bg" id="hBg" hidden><video id="hBgVid" muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback></video></div>
+
   <!-- หน้าหลัก -->
   <section class="scr" id="sLib">
-    <div class="home-bg" id="hBg" hidden><video id="hBgVid" muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback></video></div>
     <header class="lib-top">
       <div class="top-sort-ctrl">
         <button class="sort-btn" id="bSort"><span data-ic="sort"></span><span id="sortLbl">ล่าสุด</span></button>
@@ -747,7 +754,7 @@ body.playing .eqi u{animation-play-state:running}
         <div class="lact">
           <button class="ib" id="lShuf" aria-label="เล่นทั้งโฟลเดอร์ซ้ำ" data-ic="shuffle"></button>
           <button class="shuf-play-btn" id="lShufPlay" aria-label="สุ่มเล่นทันที"><span data-ic="shuffle"></span><span>สุ่มเล่น</span></button>
-          <button class="bg-out-btn" id="lBgOutBtn" hidden aria-label="เปิดหรือปิดวิดีโอพื้นหลังหน้าโฟลเดอร์และหน้าหลัก"><span id="lBgOutIc" data-ic="video"></span><span id="lBgOutTx">ปิดวิดีโอพื้นหลัง</span></button>
+          <button class="bg-out-btn" id="lBgOutBtn" hidden aria-label="ซ่อนหรือแสดงวิดีโอพื้นหลังทุกหน้า"><span id="lBgOutIc" data-ic="video"></span><span id="lBgOutTx">ซ่อนวิดีโอพื้นหลัง</span></button>
         </div>
       </div>
       <div id="lTracks"></div>
@@ -1815,8 +1822,9 @@ function refreshBgLayout(){
 }
 var bgSeekAt=0,fBgSeekAt=0,hBgSeekAt=0;
 function bgVisible(){return !document.hidden&&ov.indexOf('now')>=0&&!$('sNow').hidden}
-function fBgVisible(){return !document.hidden&&folderBgEnabled&&!$('sList').hidden&&!!listSrc&&listSrc.type==='folder'&&cur&&listSrc.id===cur.fid&&ov.indexOf('now')<0&&!$('fBg').hidden}
-function hBgVisible(){return !document.hidden&&homeBgEnabled&&!$('sLib').hidden&&!!cur&&!!bgs[cur.key]&&ov.indexOf('now')<0&&ov.indexOf('bg')<0&&!$('hBg').hidden}
+/* วิดีโอพื้นหลังหน้าหลัก/หน้ารายการ เล่นเบื้องหลังตลอดเวลา ไม่ขึ้นกับว่าอยู่หน้าไหน หรือกำลังซ่อนอยู่หรือไม่ */
+function fBgVisible(){return !document.hidden&&!!cur&&!!bgs[cur.key]&&ov.indexOf('now')<0&&!$('fBg').hidden}
+function hBgVisible(){return !document.hidden&&!!cur&&!!bgs[cur.key]&&ov.indexOf('now')<0&&ov.indexOf('bg')<0&&!$('hBg').hidden}
 function bgDrift(v,sec){
   var d=v.duration;if(!(d>0))return 0;
   var x=Math.abs(v.currentTime-calcBgTargetTime(sec,d));
@@ -1885,23 +1893,26 @@ function ensureSharedBgUrl(rec){
   return curBgUrl;
 }
 
-/* วิดีโอพื้นหลังหน้าหลัก */
+/* วิดีโอพื้นหลังหน้าหลัก (คลังเพลง + ค้นหา ใช้เลเยอร์เดียวกัน)
+   โหลดไว้และเล่นเบื้องหลังตลอดเวลา เมื่อ "ซ่อน" แค่ทำให้โปร่งใส ไม่หยุดและไม่โหลดใหม่ */
 function applyHomeBg(){
-  var hEl=$('hBg'),hv=$('hBgVid'),sLib=$('sLib');
+  var hEl=$('hBg'),hv=$('hBgVid'),sLib=$('sLib'),sSearch=$('sSearch');
   var hasTrackBg=!!(cur&&bgs[cur.key]);
-  var showHomeBg=hasTrackBg&&homeBgEnabled&&!sLib.hidden;
-  if(!showHomeBg){
+  if(!hasTrackBg){
     hEl.hidden=true;
     sLib.classList.remove('has-home-bg');
+    sSearch.classList.remove('has-home-bg');
     hv.pause();
     if(hv.getAttribute('src')){hv.removeAttribute('src');try{hv.load()}catch(e){}}
-    if(!hasTrackBg&&$('nBg').hidden&&$('fBg').hidden&&curBgUrl){URL.revokeObjectURL(curBgUrl);curBgUrl=null;curBgBlob=null}
+    if($('nBg').hidden&&$('fBg').hidden&&curBgUrl){URL.revokeObjectURL(curBgUrl);curBgUrl=null;curBgBlob=null}
     return;
   }
   var rec=bgs[cur.key];
   var u=ensureSharedBgUrl(rec);
   hEl.hidden=false;
-  sLib.classList.add('has-home-bg');
+  hEl.classList.toggle('bg-hide',!homeBgEnabled);
+  sLib.classList.toggle('has-home-bg',homeBgEnabled);
+  sSearch.classList.toggle('has-home-bg',homeBgEnabled);
   hEl.classList.toggle('blur',!!rec.blur);
   if(hv.src!==u){
     hv.onloadedmetadata=function(){
@@ -1917,25 +1928,25 @@ function applyHomeBg(){
   }
 }
 
-/* วิดีโอพื้นหลังหน้าโฟลเดอร์ */
+/* วิดีโอพื้นหลังหน้ารายการ (โฟลเดอร์/ศิลปิน/เพลงที่ถูกใจ ทุกหน้า)
+   โหลดไว้และเล่นเบื้องหลังตลอดเวลาเช่นกัน ซ่อนด้วยการทำให้โปร่งใสเท่านั้น */
 function applyFolderBg(){
   var fEl=$('fBg'),fv=$('fBgVid'),sList=$('sList');
   var hasTrackBg=!!(cur&&bgs[cur.key]);
-  var inCurrentSongFolder=!!(listSrc&&listSrc.type==='folder'&&cur&&listSrc.id===cur.fid&&!sList.hidden);
-  var showFolderBg=hasTrackBg&&folderBgEnabled&&inCurrentSongFolder;
-  if(!showFolderBg){
+  if(!hasTrackBg){
     fEl.hidden=true;
     sList.classList.remove('has-folder-bg');
     fv.pause();
     if(fv.getAttribute('src')){fv.removeAttribute('src');try{fv.load()}catch(e){}}
-    if(!hasTrackBg&&$('nBg').hidden&&$('hBg').hidden&&curBgUrl){URL.revokeObjectURL(curBgUrl);curBgUrl=null;curBgBlob=null}
+    if($('nBg').hidden&&$('hBg').hidden&&curBgUrl){URL.revokeObjectURL(curBgUrl);curBgUrl=null;curBgBlob=null}
     syncFolderBgToggleBtn();
     return;
   }
   var rec=bgs[cur.key];
   var u=ensureSharedBgUrl(rec);
   fEl.hidden=false;
-  sList.classList.add('has-folder-bg');
+  fEl.classList.toggle('bg-hide',!folderBgEnabled);
+  sList.classList.toggle('has-folder-bg',folderBgEnabled);
   fEl.classList.toggle('blur',!!rec.blur);
   if(fv.src!==u){
     fv.onloadedmetadata=function(){
@@ -1979,18 +1990,18 @@ function syncFolderBgToggleBtn(){
   var btn=$('lBgOutBtn');
   if(!btn)return;
   var hasTrackBg=!!(cur&&bgs[cur.key]);
-  var inCurrentSongFolder=!!(listSrc&&listSrc.type==='folder'&&cur&&listSrc.id===cur.fid);
-  if(!hasTrackBg||!inCurrentSongFolder){
+  if(!hasTrackBg){
     btn.hidden=true;
     return;
   }
   btn.hidden=false;
   btn.classList.toggle('on',folderBgEnabled);
   $('lBgOutIc').innerHTML=folderBgEnabled?IC.video:IC.videoOff;
-  $('lBgOutTx').textContent=folderBgEnabled?'ปิดวิดีโอพื้นหลัง':'เปิดวิดีโอพื้นหลัง';
+  $('lBgOutTx').textContent=folderBgEnabled?'ซ่อนวิดีโอพื้นหลัง':'แสดงวิดีโอพื้นหลัง';
 }
 
-/* เปิด/ปิดวิดีโอพื้นหลังพร้อมกันทั้งหน้าโฟลเดอร์และหน้าหลัก */
+/* ซ่อน/แสดงวิดีโอพื้นหลังพร้อมกันทุกหน้า (หน้าหลักทุกหน้า + หน้ารายการ/โฟลเดอร์ทุกหน้า)
+   ไม่ปิดวิดีโอและไม่โหลดซ้ำ แค่สลับการมองเห็น วิดีโอจึงเล่นต่อเนื่องและกลับมาแสดงได้ทันทีไม่กระตุก */
 function setPageBgEnabled(v){
   v=!!v;
   folderBgEnabled=v;
@@ -1999,7 +2010,7 @@ function setPageBgEnabled(v){
   pref('homeBg',v?'1':'0');
   applyFolderBg();
   applyHomeBg();
-  toast(v?'เปิดวิดีโอพื้นหลังหน้าโฟลเดอร์และหน้าหลักแล้ว':'ปิดวิดีโอพื้นหลังหน้าโฟลเดอร์และหน้าหลักแล้ว');
+  toast(v?'แสดงวิดีโอพื้นหลังทุกหน้าแล้ว':'ซ่อนวิดีโอพื้นหลังทุกหน้าแล้ว วิดีโอยังเล่นอยู่เบื้องหลัง');
 }
 function setFolderBgEnabled(v){setPageBgEnabled(v)}
 function setHomeBgEnabled(v){setPageBgEnabled(v)}
@@ -2366,7 +2377,7 @@ function nowMenu(){
     {icon:'heart',label:likes[t.key]?'นำออกจากเพลงที่ถูกใจ':'เพิ่มในเพลงที่ถูกใจ',on:!!likes[t.key],go:function(){toggleLike(t)}},
     {icon:'repeat1',label:'วนซ้ำเพลงนี้',sub:repeat===1?'เปิดวนซ้ำเพลงนี้':'ปิดวนซ้ำเพลงนี้',on:repeat===1,go:function(){repeatSheet()}},
     {icon:'video',label:'อัปโหลดพื้นหลังเพลง',sub:bgSub,on:!!bgRec,go:function(){openBgEditor()}},
-    {icon:'video',label:homeBgEnabled?'ปิดวิดีโอพื้นหลังหน้าหลักและหน้าโฟลเดอร์':'เปิดวิดีโอพื้นหลังหน้าหลักและหน้าโฟลเดอร์',sub:'แสดงวิดีโอพื้นหลังของเพลงปัจจุบันบนหน้าหลักและหน้าโฟลเดอร์',on:homeBgEnabled,go:function(){setPageBgEnabled(!homeBgEnabled)}},
+    {icon:'video',label:homeBgEnabled?'ซ่อนวิดีโอพื้นหลังทุกหน้า':'แสดงวิดีโอพื้นหลังทุกหน้า',sub:'ซ่อนไว้เฉยๆ วิดีโอยังเล่นอยู่เบื้องหลัง เปิดกลับมาไม่กระตุก',on:homeBgEnabled,go:function(){setPageBgEnabled(!homeBgEnabled)}},
     {icon:au.muted?'speaker':'mute',label:au.muted?'เปิดเสียง':'ปิดเสียง (เพลงยังเล่นต่อ)',go:function(){setMute(!au.muted)}},
     {icon:toastOn?'eyeClosed':'eyeOpen',label:toastOn?'ซ่อนข้อความแจ้งเตือน':'แสดงข้อความแจ้งเตือน',sub:toastOn?'ลบกล่องข้อความสีขาวที่เด้งขึ้นกลางจอทั้งหมด':'ตอนนี้ปิดอยู่ แตะเพื่อเปิดกลับมา',on:!toastOn,go:function(){setToastOn(!toastOn)}},
     {icon:'info',label:'ข้อมูลเพลง',go:function(){trackInfo(t)}},
@@ -2461,7 +2472,7 @@ function retryMissing(){
   scanTotal=n;scanReport=true;toast('กำลังโหลดข้อมูล '+n+' เพลง…',true);enqueueAll()}
 $('bMore').onclick=function(){
   openSheet(null,[
-    {icon:'video',label:homeBgEnabled?'ปิดวิดีโอพื้นหลังหน้าหลักและหน้าโฟลเดอร์':'เปิดวิดีโอพื้นหลังหน้าหลักและหน้าโฟลเดอร์',sub:'แสดงวิดีโอพื้นหลังของเพลงที่กำลังเล่นบนหน้าหลักและหน้าโฟลเดอร์',on:homeBgEnabled,go:function(){setPageBgEnabled(!homeBgEnabled)}},
+    {icon:'video',label:homeBgEnabled?'ซ่อนวิดีโอพื้นหลังทุกหน้า':'แสดงวิดีโอพื้นหลังทุกหน้า',sub:'ซ่อนไว้เฉยๆ วิดีโอยังเล่นอยู่เบื้องหลัง เปิดกลับมาไม่กระตุก',on:homeBgEnabled,go:function(){setPageBgEnabled(!homeBgEnabled)}},
     {icon:'refresh',label:'รีเซ็ตเพลง (สแกนใหม่ทั้งหมด)',sub:'ล้างชื่อ ศิลปิน และปกที่จำไว้ แล้วอ่านใหม่ ไม่ลบโฟลเดอร์ ไลค์ หรือพื้นหลัง',go:resetScan},
     {icon:'info',label:'โหลดเฉพาะข้อมูลที่ขาด',sub:'เติมชื่อ ศิลปิน ปก เฉพาะเพลงที่ยังไม่ขึ้น',go:retryMissing}],'จัดการคลังเพลง')};
 
