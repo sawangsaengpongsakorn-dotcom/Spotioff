@@ -61,7 +61,7 @@ body.force-landscape .app{
 .thumb .gi{width:44%;height:44%}
 .thumb .nt{font-size:26px;color:#7a7a7a;line-height:1}
 
-/* ---- library (top bar with sort/grid + full-width category chips row) ---- */
+/* ---- library ---- */
 .lib-top{
   display:flex;
   align-items:center;
@@ -328,7 +328,7 @@ body.playing .eqi u{animation-play-state:running}
 /* ---- now playing ---- */
 .np{position:absolute;inset:0;z-index:20;overflow-y:auto;padding-top:env(safe-area-inset-top,0px);background:linear-gradient(180deg,hsl(var(--h) 56% 32%) 0%,hsl(var(--h) 48% 16%) 56%,#121212 100%);animation:up .28s ease}
 
-/* ---- video background & cropper ---- */
+/* ---- video background & cropper (Redesigned Sticky Preview + Clean Layout) ---- */
 .np.has-bg{background:#000}
 .np-bg{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:#000}
 .np-bg video{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;transform-origin:center center;transition:filter .25s}
@@ -383,47 +383,249 @@ body.playing .eqi u{animation-play-state:running}
   width:18px;
   height:18px;
 }
-.bg-modal{position:absolute;inset:0;z-index:35;background:#121212;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);animation:up .24s ease}
-.bg-h{display:flex;align-items:center;height:54px;padding:0 8px;flex:none;border-bottom:1px solid #262626}
-.bg-h b{flex:1;text-align:center;font-size:17px;font-weight:800}
-.bg-ok{width:44px;height:44px;display:grid;place-items:center;color:var(--g);border-radius:50%}
-.bg-ok:disabled{opacity:.35;pointer-events:none}
-.bg-body{flex:1;min-height:0;overflow-y:auto;padding:18px 20px calc(24px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:14px}
-.bg-desc{text-align:center;font-size:14px;color:var(--sub);line-height:1.5;max-width:340px;margin:0}
-.bg-desc b{display:block;color:#fff;font-size:16px;margin-bottom:4px}
-.bg-pick{display:inline-flex;align-items:center;gap:8px;background:var(--g);color:#000;font-weight:800;font-size:15px;padding:11px 22px;border-radius:999px}
-.bg-stage{position:relative;width:min(74vw,270px);aspect-ratio:9/16;border-radius:16px;overflow:hidden;background:#1d1d1d;border:2px solid #333;touch-action:none;user-select:none;box-shadow:0 12px 36px rgba(0,0,0,.6)}
-.bg-stage.empty{display:grid;place-items:center;color:var(--sub);font-size:13px;text-align:center;padding:16px}
+
+/* หน้าอัปโหลดพื้นหลังเพลงที่จัดระเบียบใหม่ */
+.bg-modal{
+  position:absolute;
+  inset:0;
+  z-index:35;
+  background:radial-gradient(circle at top, #1b241e 0%, #121212 38%, #0d0d0d 100%);
+  display:flex;
+  flex-direction:column;
+  padding-top:env(safe-area-inset-top,0px);
+  animation:up .24s ease;
+}
+.bg-h{
+  display:flex;
+  align-items:center;
+  height:56px;
+  padding:0 10px;
+  flex:none;
+  background:rgba(18,18,18,.88);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid rgba(255,255,255,.08);
+  z-index:10;
+}
+.bg-h b{flex:1;text-align:center;font-size:17px;font-weight:800;letter-spacing:.2px}
+.bg-ok{
+  width:42px;
+  height:42px;
+  display:grid;
+  place-items:center;
+  background:rgba(30,215,96,.15);
+  color:var(--g);
+  border-radius:50%;
+  transition:transform .12s, background .15s;
+}
+.bg-ok:active{transform:scale(.92)}
+.bg-ok:disabled{opacity:.3;background:transparent;color:var(--sub);pointer-events:none}
+
+/* โครงสร้างหลักแบ่งเป็นส่วน Preview ด้านบน (เห็นวิดีโอตลอดเวลา) และส่วนตั้งค่าเลื่อนได้ด้านล่าง */
+.bg-workspace{
+  flex:1;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+
+/* โซนแสดงตัวอย่างวิดีโอ (Pinned Top) */
+.bg-preview-zone{
+  flex:none;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:14px 16px 12px;
+  background:linear-gradient(180deg, rgba(0,0,0,.45) 0%, rgba(18,18,18,.95) 100%);
+  border-bottom:1px solid rgba(255,255,255,.08);
+  position:relative;
+  z-index:5;
+  box-shadow:0 8px 24px rgba(0,0,0,.45);
+}
+.bg-stage{
+  position:relative;
+  width:min(44vw, 172px);
+  aspect-ratio:9/16;
+  border-radius:16px;
+  overflow:hidden;
+  background:#191919;
+  border:1.5px solid rgba(255,255,255,.22);
+  touch-action:none;
+  user-select:none;
+  box-shadow:0 12px 32px rgba(0,0,0,.75), 0 0 0 1px rgba(0,0,0,.6);
+  transition:width .25s ease;
+}
+.bg-stage.empty{
+  width:min(58vw, 220px);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  color:var(--sub);
+  font-size:13px;
+  text-align:center;
+  padding:20px;
+  border-style:dashed;
+  border-color:rgba(255,255,255,.2);
+}
+.bg-empty-ic{
+  width:46px;
+  height:46px;
+  border-radius:14px;
+  background:rgba(30,215,96,.12);
+  color:var(--g);
+  display:grid;
+  place-items:center;
+}
 .bg-stage video{position:absolute;top:0;left:0;max-width:none;max-height:none;pointer-events:none}
 .bg-stage.blur video{filter:blur(14px) brightness(.78)}
-.bg-grid{position:absolute;inset:0;pointer-events:none;border:1.5px solid rgba(255,255,255,.55);border-radius:14px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
-.bg-grid::before{content:"";position:absolute;inset:33.33% 0;border-top:1px dashed rgba(255,255,255,.28);border-bottom:1px dashed rgba(255,255,255,.28)}
-.bg-grid::after{content:"";position:absolute;inset:0 33.33%;border-left:1px dashed rgba(255,255,255,.28);border-right:1px dashed rgba(255,255,255,.28)}
-.bg-tip{font-size:12px;color:var(--sub);text-align:center}
-.bg-ctl{width:100%;max-width:340px;display:flex;flex-direction:column;gap:12px;background:#1e1e1e;padding:14px;border-radius:12px}
-.bg-row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:600}
-.bg-row input[type=range]{flex:1;accent-color:var(--g)}
-.sw{position:relative;width:46px;height:26px;border-radius:999px;background:#3a3a3a;transition:.2s;flex:none}
-.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
-.sw.on{background:var(--g)}.sw.on::after{transform:translateX(20px)}
-.bg-del{color:#ff6b6b;font-size:14px;font-weight:700;padding:8px 16px}
+.bg-grid{position:absolute;inset:0;pointer-events:none;border:1px solid rgba(255,255,255,.45);border-radius:15px}
+.bg-grid::before{content:"";position:absolute;inset:33.33% 0;border-top:1px dashed rgba(255,255,255,.25);border-bottom:1px dashed rgba(255,255,255,.25)}
+.bg-grid::after{content:"";position:absolute;inset:0 33.33%;border-left:1px dashed rgba(255,255,255,.25);border-right:1px dashed rgba(255,255,255,.25)}
+
+.bg-preview-bar{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  margin-top:10px;
+  width:100%;
+  max-width:360px;
+}
+.bg-tip{font-size:11.5px;color:var(--sub);text-align:center;line-height:1.35}
+.bg-change-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  padding:5px 11px;
+  border-radius:999px;
+  background:rgba(255,255,255,.1);
+  border:1px solid rgba(255,255,255,.12);
+  color:#fff;
+  font-size:11.5px;
+  font-weight:700;
+  white-space:nowrap;
+  flex:none;
+}
+.bg-change-btn:active{background:rgba(255,255,255,.2);transform:scale(.95)}
+.bg-change-btn svg{width:14px;height:14px;color:var(--g)}
+
+/* โซนตั้งค่าด้านล่าง (เลื่อนขึ้นลงได้โดยไม่บังวิดีโอ) */
+.bg-controls-scroll{
+  flex:1;
+  min-height:0;
+  overflow-y:auto;
+  padding:14px 16px calc(28px + env(safe-area-inset-bottom,0px));
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:12px;
+  overscroll-behavior:contain;
+}
+.bg-upload-hero{
+  width:100%;
+  max-width:380px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:10px;
+  padding:14px 16px;
+  border-radius:16px;
+  background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.08);
+  text-align:center;
+}
+.bg-desc{font-size:12.5px;color:var(--sub);line-height:1.45;margin:0}
+.bg-pick{
+  width:100%;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  background:var(--g);
+  color:#000;
+  font-weight:800;
+  font-size:14.5px;
+  padding:12px 20px;
+  border-radius:999px;
+  box-shadow:0 4px 16px rgba(30,215,96,.28);
+  transition:transform .12s;
+}
+.bg-pick:active{transform:scale(.97)}
+
+.bg-card{
+  width:100%;
+  max-width:380px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  background:#1a1a1a;
+  border:1px solid rgba(255,255,255,.08);
+  padding:14px 15px;
+  border-radius:16px;
+  box-shadow:0 4px 16px rgba(0,0,0,.25);
+}
+.bg-card-title{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  font-size:12px;
+  font-weight:800;
+  text-transform:uppercase;
+  letter-spacing:.5px;
+  color:var(--sub);
+  margin-bottom:2px;
+}
+.bg-row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:650;color:#f2f2f2}
+.bg-row input[type=range]{flex:1;accent-color:var(--g);height:24px}
+.sw{position:relative;width:46px;height:26px;border-radius:999px;background:#363636;transition:.2s;flex:none;border:1px solid rgba(255,255,255,.08)}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 2px 4px rgba(0,0,0,.35)}
+.sw.on{background:var(--g);border-color:var(--g)}.sw.on::after{transform:translateX(20px)}
+
+.bg-del{
+  width:100%;
+  max-width:380px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  color:#ff6b6b;
+  background:rgba(255,107,107,.1);
+  border:1px solid rgba(255,107,107,.22);
+  border-radius:14px;
+  font-size:14px;
+  font-weight:700;
+  padding:12px 16px;
+  margin-top:2px;
+  transition:background .15s, transform .12s;
+}
+.bg-del:active{background:rgba(255,107,107,.18);transform:scale(.98)}
+.bg-del svg{width:18px;height:18px}
 
 /* ---- beat sync card inside modal ---- */
-.bg-sync-box{border-top:1px solid #2e2e2e;padding-top:12px;display:flex;flex-direction:column;gap:10px}
-.bg-sync-hd{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:700;color:#fff}
-.bg-sync-sub{font-size:12px;color:var(--sub);line-height:1.45;margin:0}
+.bg-sync-box{display:flex;flex-direction:column;gap:11px}
+.bg-sync-hd{display:flex;align-items:center;justify-content:space-between;font-size:14.5px;font-weight:750;color:#fff}
+.bg-sync-hd>span{display:flex;align-items:center;gap:9px}
+.bg-sync-hd>span::before{content:"♫";display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:rgba(30,215,96,.15);color:var(--g);font-size:15px}
+.bg-sync-sub{font-size:12px;color:var(--sub);line-height:1.45;margin:0;background:#222;padding:9px 11px;border-radius:10px;border:1px solid rgba(255,255,255,.04)}
+#bgSyncPanel{display:flex;flex-direction:column;gap:10px}
+#bgSyncPanel[hidden]{display:none}
+.bg-vid-scrub{background:#222;padding:11px 12px;border-radius:12px;display:flex;flex-direction:column;gap:8px;border:1px solid rgba(255,255,255,.06)}
+.bg-vid-scrub-top{display:flex;justify-content:space-between;font-size:12px;align-items:center;color:var(--sub)}
+#bgVidCurLbl{font-variant-numeric:tabular-nums;color:var(--g);font-weight:800}
+.bg-vid-scrub input[type=range]{width:100%;accent-color:var(--g);margin:0;height:22px}
 .bg-sync-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.bg-tcard{background:#272727;border-radius:10px;padding:9px 10px;display:flex;flex-direction:column;gap:6px;border:1px solid #353535}
-.bg-tcard span{font-size:11px;color:var(--sub);font-weight:600}
+.bg-tcard{background:#222;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;border:1px solid rgba(255,255,255,.07)}
+.bg-tcard span{font-size:11.5px;color:var(--sub);font-weight:650;line-height:1.3}
 .bg-tcard-in{display:flex;align-items:center;gap:6px}
-.bg-tcard-in input{width:100%;min-width:0;background:#141414;border:1px solid #444;border-radius:6px;padding:6px 8px;color:#fff;font-size:15px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;outline:0}
+.bg-tcard-in input{width:100%;min-width:0;background:#141414;border:1px solid #3c3c3c;border-radius:8px;padding:8px 6px;color:#fff;font-size:14.5px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;outline:0}
 .bg-tcard-in input:focus{border-color:var(--g)}
-.bg-mini-btn{padding:6px 8px;border-radius:6px;background:#363636;color:#fff;font-size:11px;font-weight:700;white-space:nowrap;flex:none}
+.bg-mini-btn{padding:8px 9px;border-radius:8px;background:#333;color:#fff;font-size:11.5px;font-weight:700;white-space:nowrap;flex:none}
 .bg-mini-btn:active{background:var(--g);color:#000}
-.bg-vid-scrub{display:flex;flex-direction:column;gap:4px}
-.bg-vid-scrub-top{display:flex;justify-content:space-between;font-size:11px;color:var(--sub);font-variant-numeric:tabular-nums}
-.bg-vid-scrub input[type=range]{width:100%;accent-color:var(--g);margin:0}
-.bg-sync-info{font-size:12px;color:var(--g);background:rgba(30,215,96,.12);padding:8px 10px;border-radius:8px;line-height:1.45}
+.bg-sync-info{font-size:12.5px;color:var(--g);background:rgba(30,215,96,.11);border:1px solid rgba(30,215,96,.25);padding:9px 11px;border-radius:10px;line-height:1.45}
+@media(max-width:360px){.bg-sync-grid{grid-template-columns:1fr}.bg-tcard-in input{font-size:16px}}
 
 @keyframes up{from{transform:translateY(100%)}to{transform:none}}
 .np-top{display:flex;align-items:center;height:52px;padding:0 8px;position:sticky;top:0;z-index:2}
@@ -500,26 +702,6 @@ body.playing .eqi u{animation-play-state:running}
 .rot b{font-size:18px}.rot small{opacity:.7;font-size:13px}
 @keyframes rotph{0%,20%{transform:rotate(-90deg)}60%,100%{transform:rotate(0)}}
 @media (orientation:landscape) and (pointer:coarse) and (max-height:520px){body:not(.bg-landscape):not(.force-landscape) .rot{display:flex}}
-
-/* ---- refined sync editor ---- */
-.bg-sync-box{margin-top:4px;padding:14px 0 0;border-top:1px solid #343434;gap:12px}
-.bg-sync-hd{font-size:15px}
-.bg-sync-hd>span{display:flex;align-items:center;gap:8px}
-.bg-sync-hd>span::before{content:"♫";display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:rgba(30,215,96,.14);color:var(--g);font-size:16px}
-.bg-sync-sub{background:#202020;padding:10px 12px;border-radius:10px}
-#bgSyncPanel{display:flex;flex-direction:column;gap:12px}
-#bgSyncPanel[hidden]{display:none}
-.bg-vid-scrub{background:#202020;padding:12px;border-radius:12px;gap:9px}
-.bg-vid-scrub-top{font-size:12px;align-items:center}
-#bgVidCurLbl{font-variant-numeric:tabular-nums;color:#fff;font-weight:700}
-.bg-vid-scrub input[type=range]{height:22px}
-.bg-sync-grid{gap:10px}
-.bg-tcard{padding:11px;border-radius:12px;background:#202020;border-color:#353535}
-.bg-tcard span{font-size:12px;line-height:1.35}
-.bg-tcard-in input{padding:9px 6px;font-size:14px}
-.bg-mini-btn{padding:8px 9px;background:#383838}
-.bg-sync-info{margin-top:0!important;border:1px solid rgba(30,215,96,.2);font-size:13px}
-@media(max-width:360px){.bg-sync-grid{grid-template-columns:1fr}.bg-tcard-in input{font-size:16px}}
 </style>
 </head>
 <body>
@@ -626,63 +808,90 @@ body.playing .eqi u{animation-play-state:running}
     </div>
   </section>
 
+  <!-- หน้าอัปโหลดพื้นหลังวิดีโอ (ปรับปรุงใหม่: ตรึงวิดีโอไว้ด้านบนขณะตั้งเวลาซิงก์) -->
   <div class="bg-modal" id="bgModal" hidden>
     <div class="bg-h">
       <button class="ib" id="bgClose" aria-label="ยกเลิก" data-ic="back"></button>
-      <b>อัปโหลดพื้นหลังเพลง</b>
+      <b>พื้นหลังวิดีโอเพลง</b>
       <button class="bg-ok" id="bgSave" aria-label="บันทึก" data-ic="check" disabled></button>
     </div>
-    <div class="bg-body">
-      <p class="bg-desc"><b>อัปโหลดพื้นหลังเพลง</b>เฉพาะไฟล์ mp4 และ webm เท่านั้น (ใช้ได้ทั้งหน้าหลัก หน้าโฟลเดอร์ และหน้าเล่นเพลง)</p>
-      <button class="bg-pick" id="bgPick" type="button"><span data-ic="video"></span><span>เลือกไฟล์วิดีโอจากเครื่อง / แกลเลอรี่</span></button>
-      <div class="bg-stage empty" id="bgStage">
-        <span id="bgEmptyTx">ยังไม่ได้เลือกวิดีโอ<br>ตัวอย่างกรอบแนวตั้ง (9:16)</span>
-        <video id="bgPrevVid" muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback hidden></video>
-        <div class="bg-grid" id="bgGrid" hidden></div>
-      </div>
-      <div class="bg-tip" id="bgTip" hidden>ลากวิดีโอเพื่อเลือกมุมแนวตั้ง หรือเลื่อนซูมด้านล่าง</div>
-      <div class="bg-ctl" id="bgCtl" hidden>
-        <div class="bg-row"><span>ซูมภาพ</span><input type="range" id="bgZoom" min="1" max="3" step="0.02" value="1"></div>
-        <div class="bg-row"><span>เบลอพื้นหลัง</span><button type="button" class="sw" id="bgBlurSw" aria-label="เบลอพื้นหลัง"></button></div>
 
-        <!-- ตั้งค่าเวลาซิงก์จังหวะวิดีโอ -->
-        <div class="bg-sync-box">
-          <div class="bg-sync-hd">
-            <span>ตั้งเวลาซิงก์จังหวะวิดีโอ</span>
-            <button type="button" class="sw" id="bgSyncSw" aria-label="เปิดหรือปิดซิงก์จังหวะ"></button>
+    <div class="bg-workspace">
+      <!-- โซนตัวอย่างวิดีโอที่ตรึงอยู่ด้านบนเสมอ -->
+      <div class="bg-preview-zone">
+        <div class="bg-stage empty" id="bgStage">
+          <div id="bgEmptyTx" style="display:flex;flex-direction:column;align-items:center;gap:8px">
+            <div class="bg-empty-ic" data-ic="video"></div>
+            <div>ยังไม่ได้เลือกวิดีโอ<br><span style="font-size:11.5px;opacity:.75">กรอบแนวตั้ง (9:16)</span></div>
           </div>
-          <p class="bg-sync-sub" id="bgSyncDesc">ปิดอยู่: วิดีโอจะเล่นวนตั้งแต่ต้นตามเวลาเพลงปกติ</p>
-          <div id="bgSyncPanel" hidden>
-            <div class="bg-vid-scrub" style="margin-bottom:8px">
-              <div class="bg-vid-scrub-top">
-                <span>เลื่อนเลือกจุดบนวิดีโอ</span>
-                <span id="bgVidCurLbl">0:00 / 0:00</span>
-              </div>
-              <input type="range" id="bgVidScrub" min="0" max="1000" value="0">
-            </div>
-            <div class="bg-sync-grid">
-              <div class="bg-tcard">
-                <span>จุดเริ่มในวิดีโอ (นาที:วิ)</span>
-                <div class="bg-tcard-in">
-                  <input type="text" id="bgVidTimeIn" value="0:00" placeholder="0:00" inputmode="text">
-                  <button type="button" class="bg-mini-btn" id="bgVidNowBtn">จุดนี้</button>
-                </div>
-              </div>
-              <div class="bg-tcard">
-                <span>ตรงกับเวลาเพลง (นาที:วิ)</span>
-                <div class="bg-tcard-in">
-                  <input type="text" id="bgSongTimeIn" value="0:00" placeholder="1:43" inputmode="text">
-                  <button type="button" class="bg-mini-btn" id="bgSongNowBtn">เวลาเพลง</button>
-                </div>
-              </div>
-            </div>
-            <div class="bg-sync-info" id="bgSyncInfo" style="margin-top:8px"></div>
-          </div>
+          <video id="bgPrevVid" muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback hidden></video>
+          <div class="bg-grid" id="bgGrid" hidden></div>
+        </div>
+
+        <div class="bg-preview-bar" id="bgTip" hidden>
+          <span class="bg-tip">ลากวิดีโอเพื่อจัดมุมภาพ</span>
+          <button type="button" class="bg-change-btn" id="bgChangeBtn"><span data-ic="video"></span><span>เปลี่ยนวิดีโอ</span></button>
         </div>
       </div>
-      <button class="bg-del" id="bgRemove" type="button" hidden>ลบพื้นหลังเพลงนี้ออก</button>
+
+      <!-- โซนตั้งค่าที่เลื่อนขึ้นลงได้โดยไม่บังวิดีโอ -->
+      <div class="bg-controls-scroll">
+        <!-- ปุ่มอัปโหลดหลัก (แสดงเด่นชัดตอนยังไม่เลือกวิดีโอ) -->
+        <div class="bg-upload-hero" id="bgUploadHero">
+          <p class="bg-desc">รองรับไฟล์ <b>MP4</b> และ <b>WEBM</b> แสดงผลได้ทั้งหน้าหลัก หน้าโฟลเดอร์ และหน้าเล่นเพลง</p>
+          <button class="bg-pick" id="bgPick" type="button"><span data-ic="video"></span><span>เลือกไฟล์วิดีโอจากเครื่อง</span></button>
+        </div>
+
+        <!-- การ์ดปรับแต่งภาพ -->
+        <div class="bg-card" id="bgCtl" hidden>
+          <div class="bg-card-title">ปรับแต่งการแสดงผล</div>
+          <div class="bg-row"><span>ซูมภาพ</span><input type="range" id="bgZoom" min="1" max="3" step="0.02" value="1"></div>
+          <div class="bg-row"><span>เบลอพื้นหลัง</span><button type="button" class="sw" id="bgBlurSw" aria-label="เบลอพื้นหลัง"></button></div>
+        </div>
+
+        <!-- การ์ดตั้งเวลาซิงก์จังหวะวิดีโอ -->
+        <div class="bg-card" id="bgSyncCard" hidden>
+          <div class="bg-sync-box">
+            <div class="bg-sync-hd">
+              <span>ตั้งเวลาซิงก์จังหวะวิดีโอ</span>
+              <button type="button" class="sw" id="bgSyncSw" aria-label="เปิดหรือปิดซิงก์จังหวะ"></button>
+            </div>
+            <p class="bg-sync-sub" id="bgSyncDesc">ปิดอยู่: วิดีโอจะเล่นวนตั้งแต่ต้นตามเวลาเพลงปกติ</p>
+            <div id="bgSyncPanel" hidden>
+              <div class="bg-vid-scrub">
+                <div class="bg-vid-scrub-top">
+                  <span>เลื่อนดูจุดบนวิดีโอ</span>
+                  <span id="bgVidCurLbl">0:00 / 0:00</span>
+                </div>
+                <input type="range" id="bgVidScrub" min="0" max="1000" value="0">
+              </div>
+              <div class="bg-sync-grid">
+                <div class="bg-tcard">
+                  <span>จุดเริ่มในวิดีโอ (นาที:วิ)</span>
+                  <div class="bg-tcard-in">
+                    <input type="text" id="bgVidTimeIn" value="0:00" placeholder="0:00" inputmode="text">
+                    <button type="button" class="bg-mini-btn" id="bgVidNowBtn">จุดนี้</button>
+                  </div>
+                </div>
+                <div class="bg-tcard">
+                  <span>ตรงกับเวลาเพลง (นาที:วิ)</span>
+                  <div class="bg-tcard-in">
+                    <input type="text" id="bgSongTimeIn" value="0:00" placeholder="1:43" inputmode="text">
+                    <button type="button" class="bg-mini-btn" id="bgSongNowBtn">เวลาเพลง</button>
+                  </div>
+                </div>
+              </div>
+              <div class="bg-sync-info" id="bgSyncInfo"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ปุ่มลบพื้นหลัง -->
+        <button class="bg-del" id="bgRemove" type="button" hidden><span data-ic="trash"></span><span>ลบพื้นหลังวิดีโอเพลงนี้ออก</span></button>
+      </div>
     </div>
   </div>
+
   <div class="sheet-bg" id="sheetBg" hidden><div class="sheet" id="sheet"></div></div>
   <div id="toast" role="status"></div>
 </div>
@@ -701,7 +910,6 @@ var shufBag=[],shufStartKey=null;
 var view='folders',sortMode='recent',gridMode=false,listSrc=null,ov=[],ignorePop=0,histOK=true;
 var sleepAt=0,sleepEnd=false,sleepTick=0,loadTok=0,errN=0,pendingT=null,seeking=false,lastSave=0,lastSync=Date.now(),lpSave=0,sheetCb=null;
 var q=[],qBusy=0,rowsByKey={},bgs={},curBgUrl=null,curBgBlob=null,bgState=null,bgOnly=false,bgPrefLandscape=false,hudFadeTimer=0;
-/* วิดีโอพื้นหลังเปิด/ปิดพร้อมกันทั้งหน้าหลักและหน้าโฟลเดอร์ (ถ้าเคยปิดไว้หน้าใดหน้าหนึ่ง ให้ถือว่าปิดทั้งคู่) */
 var pageBgEnabled=pref('folderBg')!=='0'&&pref('homeBg')!=='0';
 var folderBgEnabled=pageBgEnabled;
 var homeBgEnabled=pageBgEnabled;
@@ -1448,11 +1656,6 @@ function nextTrack(d,auto){
   start(t)}
 function prevTrack(){if(!cur){playDefault();return}if(au.currentTime>3){au.currentTime=0;prog()}else nextTrack(-1)}
 
-/*
-  กติกาปุ่มฝั่งซ้าย (เล่นทั้งรายการ / เล่นทั้งโฟลเดอร์ซ้ำ) และฝั่งขวา (วนซ้ำเพลงนี้):
-  - ถ้าเปิดวนซ้ำเพลงนี้ (repeat === 1): ปุ่มฝั่งขวาเป็นสีเขียว และฝั่งซ้าย (#nShuf, #lShuf, #lShufPlay) รีเซ็ตเป็นสีขาวเสมอ
-  - ถ้าเปิดเล่นทั้งรายการ/โฟลเดอร์ซ้ำ (shuffleOn === true และ repeat === 0): ปุ่มฝั่งซ้ายเป็นสีเขียว (ไอคอนและจุดใต้ปุ่มเป็นสีเขียวทั้งหน้าเล่นเพลงและหน้าโฟลเดอร์) และฝั่งขวา (#nRep) รีเซ็ตเป็นสีขาวเสมอ
-*/
 function syncShuffleBtns(){
   var leftActive=!!shuffleOn&&(repeat!==1);
   var nShuf=$('nShuf');
@@ -1604,6 +1807,10 @@ function refreshBgLayout(){
       var hh=hEl.clientHeight||window.innerHeight;
       layoutBgVideo($('hBgVid'),hw,hh,rec);
     }
+  }
+  if(bgState&&bgState.blob&&!$('bgModal').hidden){
+    var st=$('bgStage'),pv=$('bgPrevVid');
+    if(pv.videoWidth)layoutBgVideo(pv,st.clientWidth,st.clientHeight,bgState);
   }
 }
 var bgSeekAt=0,fBgSeekAt=0,hBgSeekAt=0;
@@ -1850,7 +2057,11 @@ function renderBgEditor(){
   st.classList.toggle('empty',!has);
   st.classList.toggle('blur',!!bgState.blur);
   $('bgEmptyTx').hidden=has;pv.hidden=!has;
-  $('bgGrid').hidden=!has;$('bgTip').hidden=!has;$('bgCtl').hidden=!has;
+  $('bgGrid').hidden=!has;
+  $('bgTip').hidden=!has;
+  $('bgUploadHero').hidden=has;
+  $('bgCtl').hidden=!has;
+  $('bgSyncCard').hidden=!has;
   $('bgSave').disabled=!has;
   $('bgRemove').hidden=!(cur&&bgs[cur.key]);
   $('bgZoom').value=bgState.zoom;
@@ -1877,7 +2088,7 @@ function renderBgEditor(){
       };
       pv.src=bgState.url}
     else{
-      layoutBgVideo(pv,st.clientWidth,st.clientHeight,bgState);
+      requestAnimationFrame(function(){layoutBgVideo(pv,st.clientWidth,st.clientHeight,bgState)});
       pv.play().catch(function(){})
     }}}
 function handleBgFile(file){
@@ -2262,7 +2473,7 @@ $('bGrid').onclick=function(){gridMode=!gridMode;pref('grid',gridMode?'1':'0');r
 $('fdir').onchange=function(e){var f=Array.prototype.slice.call(e.target.files);e.target.value='';addBlobFiles(f)};
 
 $('bgClose').onclick=function(){closeBgEditor(false)};
-$('bgPick').onclick=function(){$('fbg').click()};
+$('bgPick').onclick=$('bgChangeBtn').onclick=function(){$('fbg').click()};
 $('fbg').onchange=function(e){var f=e.target.files&&e.target.files[0];e.target.value='';handleBgFile(f)};
 $('bgZoom').oninput=function(){if(!bgState)return;bgState.zoom=parseFloat(this.value)||1;var st=$('bgStage');layoutBgVideo($('bgPrevVid'),st.clientWidth,st.clientHeight,bgState)};
 $('bgBlurSw').onclick=function(){if(!bgState)return;bgState.blur=!bgState.blur;renderBgEditor()};
